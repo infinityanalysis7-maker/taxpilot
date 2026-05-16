@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,13 +12,21 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    // Helper: Check if the current user is a registered collaborator/auditor
+    function isCollaborator(userId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(userId)/collaborators/$(request.auth.token.email));
+    }
+
     // Secure user-scoped data access (Multi-tenant isolation)
     match /users/{userId} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId) || isCollaborator(userId);
+      allow write: if isOwner(userId);
       
-      // Deep match for all subcollections (invoices, expenses, activity, etc.)
+      // Subcollections: collaborators, invoices, expenses, etc.
       match /{allPaths=**} {
-        allow read, write: if isOwner(userId);
+        allow read: if isOwner(userId) || isCollaborator(userId);
+        allow write: if isOwner(userId);
       }
     }
     

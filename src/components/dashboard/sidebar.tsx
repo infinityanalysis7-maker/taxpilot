@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -18,7 +19,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Receipt,
-  Truck
+  Truck,
+  AlertTriangle,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -32,12 +35,13 @@ const menuItems = [
   { icon: Truck, label: 'E-Way Bills', href: '/dashboard/eway-bills' },
   { icon: Receipt, label: 'Expense Tracking', href: '/dashboard/expenses' },
   { icon: Send, label: 'GST Returns', href: '/dashboard/filing' },
-  { icon: Calculator, label: 'Tax Calculator', href: '/dashboard/itr' },
-  { icon: Users, label: 'Payroll Records', href: '/dashboard/payroll' },
-  { icon: UserPlus, label: 'Clients & Customers', href: '/dashboard/clients' },
+  { icon: AlertTriangle, label: 'Penalty Calc', href: '/dashboard/compliance/penalty-calculator' },
+  { icon: Calculator, label: 'Income Tax', href: '/dashboard/itr' },
+  { icon: Users, label: 'Payroll Center', href: '/dashboard/payroll' },
+  { icon: UserPlus, label: 'Managed Clients', href: '/dashboard/clients' },
   { icon: PieChart, label: 'Analytics', href: '/dashboard/reports' },
   { icon: Bot, label: 'AI Assistant', href: '/dashboard/ai' },
-  { icon: CalendarIcon, label: 'Compliance Calendar', href: '/dashboard/calendar' },
+  { icon: CalendarIcon, label: 'Tax Calendar', href: '/dashboard/calendar' },
   { icon: Settings, label: 'Settings', href: '/dashboard/settings' },
 ];
 
@@ -92,7 +96,7 @@ export function Sidebar() {
                   <span className="text-[13px] font-bold tracking-tight">{item.label}</span>
                 )}
                 {active && !collapsed && (
-                  <div className="absolute right-4 w-1.5 h-1.5 bg-indigo-500 rounded-full" />
+                  <div className="absolute right-4 w-1.5 h-1.5 bg-indigo-500 rounded-full shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
                 )}
               </div>
             </Link>
@@ -100,8 +104,15 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-4 mt-auto border-t border-white/5">
-        <div className="flex flex-col gap-1">
+      <div className="p-4 mt-auto space-y-3">
+        <div className="px-4 py-3 bg-white/[0.02] border border-white/5 rounded-2xl">
+          <Link href="/trust" className="flex items-center gap-2 text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-indigo-400 transition-colors">
+            <ShieldCheck className="w-3 h-3 text-emerald-500" />
+            {!collapsed ? "Zero Data-Sale Pledge" : ""}
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-1 border-t border-white/5 pt-4">
           <Button 
             variant="ghost" 
             onClick={handleLogout}

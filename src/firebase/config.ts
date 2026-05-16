@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, type Firestore, enableMultiTabIndexedDbPersistence } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -15,7 +15,7 @@ const firebaseConfig = {
 
 /**
  * Validates the Firebase configuration and initializes the app.
- * Prevents "invalid-api-key" crashes by checking for required fields.
+ * Includes multi-tab offline persistence for patchy internet reliability.
  */
 export function getFirebaseApp(): FirebaseApp {
   const existingApp = getApps().at(0);
@@ -28,13 +28,26 @@ export function getFirebaseApp(): FirebaseApp {
 
   if (!isConfigValid) {
     console.error("CRITICAL: Firebase API Key is missing or invalid. Check NEXT_PUBLIC_FIREBASE_API_KEY.");
-    // In development, we throw a descriptive error to help the user fix their environment
     if (process.env.NODE_ENV === 'development') {
       throw new Error("Firebase Configuration Missing: Please ensure your NEXT_PUBLIC_ variables are set in your environment.");
     }
   }
   
-  return initializeApp(firebaseConfig);
+  const app = initializeApp(firebaseConfig);
+  
+  // Enable Offline Persistence
+  if (typeof window !== 'undefined') {
+    const db = getFirestore(app);
+    enableMultiTabIndexedDbPersistence(db).catch((err) => {
+      if (err.code === 'failed-precondition') {
+        console.warn("Multiple tabs open, persistence can only be enabled in one tab at a time.");
+      } else if (err.code === 'unimplemented') {
+        console.warn("The current browser does not support all of the features required to enable persistence");
+      }
+    });
+  }
+
+  return app;
 }
 
 export function getFirebaseAuth(app: FirebaseApp): Auth {
