@@ -196,7 +196,7 @@ export default function ReportsAnalytics() {
             <Filter className="w-4 h-4 mr-2" />
             Filters
           </Button>
-          <Button onClick={handleExportJSON} className="h-14 rounded-2xl px-8 bg-slate-800 hover:bg-slate-700 transition-all font-black uppercase tracking-widest text-xs border border-white/5">
+          <Button onClick={handleExportJSON} className="h-14 rounded-2xl px-8 bg-slate-800 hover:bg-slate-700 transition-all font-black uppercase tracking-widest text-xs border border-white/5 text-white">
             <Download className="w-4 h-4 mr-3" />
             Export GSTR-1 JSON
           </Button>
@@ -207,12 +207,12 @@ export default function ReportsAnalytics() {
         <Card className="lg:col-span-3 bg-slate-900 border-white/5 glass-card p-10 neo-3d">
           <div className="flex flex-row items-center justify-between mb-10">
             <div>
-              <h3 className="text-2xl font-black tracking-tight mb-1">Revenue Progression</h3>
+              <h3 className="text-2xl font-black tracking-tight mb-1 text-white">Revenue Progression</h3>
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Monthly Taxable Value vs GST Liability</p>
             </div>
             <div className="flex gap-6 text-[10px] font-black uppercase tracking-widest">
-              <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,1)]" /> Sales</div>
-              <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,1)]" /> Tax</div>
+              <div className="flex items-center gap-2 text-white"><div className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,1)]" /> Sales</div>
+              <div className="flex items-center gap-2 text-white"><div className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,1)]" /> Tax</div>
             </div>
           </div>
           <div className="h-[400px]">

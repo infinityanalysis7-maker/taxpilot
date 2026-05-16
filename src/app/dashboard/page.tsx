@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -144,13 +145,13 @@ export default function DashboardHome() {
                   </defs>
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-black tracking-tighter">{readinessScore}%</span>
+                  <span className="text-3xl font-black tracking-tighter text-white">{readinessScore}%</span>
                   <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Health</span>
                 </div>
               </div>
               <div className="flex-grow space-y-6 w-full">
                 <div>
-                  <h3 className="text-xl font-bold tracking-tight mb-1">Onboarding Checklist</h3>
+                  <h3 className="text-xl font-bold tracking-tight mb-1 text-white">Onboarding Checklist</h3>
                   <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Maintain 100% profile health for accurate AI advisory.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -191,7 +192,7 @@ export default function DashboardHome() {
                 )}
               </div>
               <Link href="/dashboard/ai" className="block">
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold uppercase text-[10px] tracking-widest h-11 transition-all">
+                <Button className="w-full bg-indigo-600 hover:bg-indigo-50 text-white rounded-xl font-bold uppercase text-[10px] tracking-widest h-11 transition-all">
                   Consult Advisor
                 </Button>
               </Link>
@@ -203,7 +204,7 @@ export default function DashboardHome() {
         <Card className="lg:col-span-2 glass-card p-8">
           <div className="flex flex-row items-center justify-between mb-10">
             <div>
-              <h3 className="text-lg font-bold tracking-tight mb-1">Financial Progression</h3>
+              <h3 className="text-lg font-bold tracking-tight mb-1 text-white">Financial Progression</h3>
               <p className="text-slate-500 text-[9px] font-bold uppercase tracking-widest">Revenue Tracking over time</p>
             </div>
           </div>

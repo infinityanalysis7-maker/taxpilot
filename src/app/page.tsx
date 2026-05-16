@@ -24,9 +24,9 @@ export default function LandingPage() {
         <div className="container mx-auto px-6 h-full flex items-center justify-between">
           <Logo />
           <nav className="hidden lg:flex items-center gap-10 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-            <Link href="#features" className="hover:text-white transition-colors">Nodes</Link>
-            <Link href="#pricing" className="hover:text-white transition-colors">Access</Link>
-            <Link href="#testimonials" className="hover:text-white transition-colors">Fleet Status</Link>
+            <Link href="#features" className="hover:text-white transition-colors">Modules</Link>
+            <Link href="#pricing" className="hover:text-white transition-colors">Enterprise</Link>
+            <Link href="#testimonials" className="hover:text-white transition-colors">Trust Center</Link>
           </nav>
           <div className="flex items-center gap-6">
             <Link href="/login">
@@ -54,11 +54,11 @@ export default function LandingPage() {
                 TAX COMPLIANCE <br /> <span className="text-indigo-500">AUTOPILOT.</span>
               </h1>
               <p className="text-xl lg:text-2xl text-slate-400 mb-16 max-w-3xl mx-auto leading-relaxed font-medium animate-in fade-in duration-1000 delay-300">
-                India's most advanced AI-powered layer for GST, ITR, and Payroll. Deploy your virtual CA and eliminate penalties forever.
+                India's most advanced AI-powered layer for GST, ITR, and Payroll. Deploy your virtual CA and eliminate statutory risks forever.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500">
                 <Link href="/dashboard">
-                  <Button size="lg" className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-lg px-12 py-8 h-auto rounded-3xl group shadow-[0_20px_50px_rgba(79,70,229,0.3)] font-black uppercase tracking-widest">
+                  <Button size="lg" className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-lg px-12 py-8 h-auto rounded-3xl group shadow-[0_20px_50px_rgba(79,70,229,0.3)] font-black uppercase tracking-widest text-white">
                     Begin Free Protocol
                     <ArrowRight className="ml-3 w-6 h-6 group-hover:translate-x-2 transition-transform" />
                   </Button>
@@ -105,7 +105,7 @@ export default function LandingPage() {
                   <div className={`w-16 h-16 rounded-3xl bg-${f.color}-500/10 flex items-center justify-center mb-8 shadow-inner group-hover:scale-110 transition-transform duration-500`}>
                     <f.icon className={`w-8 h-8 text-${f.color}-400`} />
                   </div>
-                  <h3 className="text-2xl font-black mb-4 tracking-tight">{f.title}</h3>
+                  <h3 className="text-2xl font-black mb-4 tracking-tight text-white">{f.title}</h3>
                   <p className="text-slate-400 leading-relaxed font-medium">
                     {f.desc}
                   </p>

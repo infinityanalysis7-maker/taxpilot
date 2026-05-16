@@ -179,7 +179,7 @@ export default function NewInvoice() {
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Client Name</Label>
                 <Input 
                   placeholder="Business or Person Name"
-                  className="bg-slate-950 border-white/10 rounded-xl h-14"
+                  className="bg-slate-950 border-white/10 rounded-xl h-14 font-medium"
                   value={formData.clientName}
                   onChange={(e) => setFormData({...formData, clientName: e.target.value})}
                   required
@@ -275,18 +275,18 @@ export default function NewInvoice() {
               <Calculator className="w-24 h-24" />
             </div>
             <div className="relative z-10 space-y-10">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Summary</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 text-white">Summary</h3>
               <div className="space-y-6">
-                <div className="flex justify-between items-center opacity-80">
+                <div className="flex justify-between items-center opacity-80 text-white">
                   <span className="text-[10px] font-black uppercase tracking-widest">Base Value</span>
                   <span className="font-mono font-bold">₹{taxableAmount.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between items-center opacity-80">
+                <div className="flex justify-between items-center opacity-80 text-white">
                   <span className="text-[10px] font-black uppercase tracking-widest">Tax Amount</span>
                   <span className="font-mono font-bold text-sky-200">₹{gstAmount.toLocaleString()}</span>
                 </div>
                 <div className="h-px bg-white/20" />
-                <div className="space-y-2">
+                <div className="space-y-2 text-white">
                   <div className="text-[9px] font-black uppercase opacity-60 tracking-widest text-center">Total Amount</div>
                   <div className="text-4xl font-black tracking-tighter text-center">₹{totalAmount.toLocaleString()}</div>
                 </div>
