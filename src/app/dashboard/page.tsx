@@ -12,7 +12,8 @@ import {
   FileText,
   Activity,
   Clock,
-  Briefcase
+  Briefcase,
+  AlertCircle
 } from 'lucide-react';
 import { 
   Card, 
@@ -73,8 +74,7 @@ export default function DashboardHome() {
     
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const grouped = invoices.reduce((acc: any, inv) => {
-      // Use local date or fall back safely - ensuring consistency for hydration
-      const date = inv.createdAt?.seconds ? new Date(inv.createdAt.seconds * 1000) : new Date(2025, 0, 1);
+      const date = inv.createdAt?.seconds ? new Date(inv.createdAt.seconds * 1000) : new Date();
       const month = monthNames[date.getMonth()];
       if (!acc[month]) acc[month] = { name: month, sales: 0, tax: 0 };
       acc[month].sales += inv.amount || 0;
@@ -87,10 +87,10 @@ export default function DashboardHome() {
   }, [invoices]);
 
   const readinessSteps = [
-    { label: "Business Profile", done: !!profile?.businessName, href: "/dashboard/settings" },
-    { label: "GSTIN Identification", done: !!profile?.gstin, href: "/dashboard/settings" },
-    { label: "Client Records", done: !!clients && clients.length > 0, href: "/dashboard/clients" },
-    { label: "First Invoice", done: stats.count > 0, href: "/dashboard/invoices/new" }
+    { label: "Organization Details", done: !!profile?.businessName, href: "/dashboard/settings" },
+    { label: "Tax Identification", done: !!profile?.gstin, href: "/dashboard/settings" },
+    { label: "Client Portfolio", done: !!clients && clients.length > 0, href: "/dashboard/clients" },
+    { label: "Transaction Ledger", done: stats.count > 0, href: "/dashboard/invoices/new" }
   ];
 
   const readinessScore = Math.round((readinessSteps.filter(s => s.done).length / readinessSteps.length) * 100);
@@ -98,8 +98,8 @@ export default function DashboardHome() {
   if (!mounted || loadingInvoices || loadingClients || loadingProfile) {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
-        <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
-        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-xs">Synchronizing Records...</p>
+        <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
+        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Syncing Business Intelligence...</p>
       </div>
     );
   }
@@ -109,12 +109,12 @@ export default function DashboardHome() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-1">
           <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase">
-            Business Dashboard
+            Compliance Command
           </Badge>
-          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">
-            Performance <span className="text-indigo-500">Overview</span>
+          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter text-white">
+            Business <span className="text-indigo-500">Pulse</span>
           </h1>
-          <p className="text-slate-400 text-base font-medium">Monitoring compliance for {profile?.businessName || 'your business'}.</p>
+          <p className="text-slate-400 text-sm font-medium">Monitoring statutory health for {profile?.businessName || 'your organization'}.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="bg-slate-900 border border-white/5 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -123,7 +123,7 @@ export default function DashboardHome() {
           </div>
           <Link href="/dashboard/invoices/new">
             <Button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-6 h-12 font-bold transition-all shadow-lg shadow-indigo-600/20 text-xs uppercase tracking-widest">
-              Create Invoice
+              Add Record
             </Button>
           </Link>
         </div>
@@ -132,10 +132,10 @@ export default function DashboardHome() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <Card className="lg:col-span-3 glass-card p-8">
            <div className="flex flex-col md:flex-row items-center gap-12">
-              <div className="relative w-40 h-40 shrink-0">
+              <div className="relative w-36 h-36 shrink-0">
                 <svg className="w-full h-full transform -rotate-90">
-                  <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,0.03)" strokeWidth="10" fill="transparent" />
-                  <circle cx="80" cy="80" r="70" stroke="url(#dashGradient)" strokeWidth="10" fill="transparent" strokeDasharray={439.8} strokeDashoffset={439.8 * (1 - readinessScore / 100)} strokeLinecap="round" className="transition-all duration-1000" />
+                  <circle cx="72" cy="72" r="65" stroke="rgba(255,255,255,0.03)" strokeWidth="8" fill="transparent" />
+                  <circle cx="72" cy="72" r="65" stroke="url(#dashGradient)" strokeWidth="8" fill="transparent" strokeDasharray={408.4} strokeDashoffset={408.4 * (1 - readinessScore / 100)} strokeLinecap="round" className="transition-all duration-1000" />
                   <defs>
                     <linearGradient id="dashGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#6366F1" />
@@ -144,21 +144,21 @@ export default function DashboardHome() {
                   </defs>
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-4xl font-black tracking-tighter">{readinessScore}%</span>
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Setup</span>
+                  <span className="text-3xl font-black tracking-tighter">{readinessScore}%</span>
+                  <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Health</span>
                 </div>
               </div>
               <div className="flex-grow space-y-6 w-full">
                 <div>
-                  <h3 className="text-xl font-bold tracking-tight mb-1">Business Readiness</h3>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Complete these steps to activate full AI features.</p>
+                  <h3 className="text-xl font-bold tracking-tight mb-1">Onboarding Checklist</h3>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Maintain 100% profile health for accurate AI advisory.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {readinessSteps.map((step, i) => (
                     <Link key={i} href={step.href}>
                       <div className={`p-4 rounded-xl border transition-all flex items-center justify-between group cursor-pointer ${step.done ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-400' : 'bg-white/5 border-white/5 text-slate-400 hover:border-indigo-500/20'}`}>
                         <div className="flex items-center gap-3">
-                          {step.done ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4 opacity-30" />}
+                          {step.done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Circle className="w-3.5 h-3.5 opacity-30" />}
                           <span className="text-[10px] font-bold uppercase tracking-widest">{step.label}</span>
                         </div>
                         <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all" />
@@ -170,17 +170,29 @@ export default function DashboardHome() {
            </div>
         </Card>
 
-        <Card className="glass-card p-8 bg-indigo-600/10 border-indigo-500/20 shadow-xl relative overflow-hidden group">
+        <Card className="glass-card p-8 bg-indigo-600/5 border-indigo-500/10 shadow-xl relative overflow-hidden group">
             <div className="relative z-10 space-y-6">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-300">Tactical Insights</h3>
-              <p className="text-sm font-medium leading-relaxed text-slate-200">
-                {stats.count > 0 
-                  ? `Your projected GST liability is ₹${stats.totalGst.toLocaleString()}. The system has detected ${invoices?.length} transactions pending audit.`
-                  : "Welcome! Start by entering your business name in settings to activate personalized AI assistance."}
-              </p>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400">Critical Alerts</h3>
+              <div className="space-y-4">
+                {stats.count === 0 ? (
+                  <div className="flex gap-3 items-start">
+                    <AlertCircle className="w-4 h-4 text-orange-400 shrink-0" />
+                    <p className="text-[11px] font-medium leading-relaxed text-slate-400">
+                      No transactions detected for the current filing cycle. Start by adding your first invoice.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex gap-3 items-start">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <p className="text-[11px] font-medium leading-relaxed text-slate-400">
+                      {stats.count} transactions validated for FY {fy}. Review GSTR-1 draft in the filing center.
+                    </p>
+                  </div>
+                )}
+              </div>
               <Link href="/dashboard/ai" className="block">
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-50 text-white rounded-xl font-bold uppercase text-[10px] tracking-widest h-12 shadow-lg shadow-indigo-600/20 transition-all">
-                  Consult AI Advisor
+                <Button className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold uppercase text-[10px] tracking-widest h-11 transition-all">
+                  Consult Advisor
                 </Button>
               </Link>
             </div>
@@ -191,11 +203,11 @@ export default function DashboardHome() {
         <Card className="lg:col-span-2 glass-card p-8">
           <div className="flex flex-row items-center justify-between mb-10">
             <div>
-              <h3 className="text-xl font-bold tracking-tight mb-1">Financial Performance</h3>
-              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Revenue vs Tax over time</p>
+              <h3 className="text-lg font-bold tracking-tight mb-1">Financial Progression</h3>
+              <p className="text-slate-500 text-[9px] font-bold uppercase tracking-widest">Revenue Tracking over time</p>
             </div>
           </div>
-          <div className="h-[320px]">
+          <div className="h-[300px]">
             {stats.chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={stats.chartData}>
@@ -227,9 +239,9 @@ export default function DashboardHome() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-3">
-                <Receipt className="w-10 h-10 opacity-10" />
-                <p className="text-[10px] font-bold uppercase tracking-widest">No transaction data detected</p>
+              <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-3 border-2 border-dashed border-white/5 rounded-2xl">
+                <Receipt className="w-8 h-8 opacity-10" />
+                <p className="text-[10px] font-bold uppercase tracking-widest">Awaiting Transaction Data</p>
               </div>
             )}
           </div>
@@ -238,22 +250,22 @@ export default function DashboardHome() {
         <Card className="glass-card p-6 flex flex-col">
             <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-6 flex items-center gap-2">
               <Activity className="w-3 h-3 text-indigo-400" />
-              Audit Trail
+              Audit Log
             </h3>
             <div className="flex-grow space-y-4">
               {loadingActivity ? (
                 <div className="flex justify-center py-10"><Loader2 className="w-4 h-4 animate-spin text-indigo-500" /></div>
               ) : activities?.length === 0 ? (
-                <div className="text-center py-10 opacity-30 text-[9px] font-bold uppercase tracking-widest">Logs currently empty</div>
+                <div className="text-center py-10 opacity-30 text-[9px] font-bold uppercase tracking-widest">Log clear</div>
               ) : activities?.map((log) => (
-                <div key={log.id} className="flex gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-colors">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-500/5 flex items-center justify-center shrink-0">
+                <div key={log.id} className="flex gap-4 p-3 rounded-xl bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-colors">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/5 flex items-center justify-center shrink-0">
                     <Clock className="w-3 h-3 text-indigo-400" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] font-bold uppercase text-slate-300 truncate">{log.action.replace(/_/g, ' ')}</div>
-                    <div className="text-[9px] text-slate-500 font-medium uppercase tracking-widest mt-0.5">
-                      {log.timestamp?.seconds ? new Date(log.timestamp.seconds * 1000).toLocaleTimeString() : 'Recent'}
+                    <div className="text-[8px] text-slate-500 font-medium uppercase tracking-widest mt-0.5">
+                      {log.timestamp?.seconds ? new Date(log.timestamp.seconds * 1000).toLocaleTimeString() : 'Just now'}
                     </div>
                   </div>
                 </div>
@@ -261,7 +273,7 @@ export default function DashboardHome() {
             </div>
             <Link href="/dashboard/reports" className="mt-6">
               <Button variant="ghost" className="w-full h-10 rounded-xl text-[9px] font-bold uppercase tracking-widest text-slate-500 hover:text-white hover:bg-white/5 transition-all">
-                Full Audit History
+                View Full Audit
               </Button>
             </Link>
           </Card>
@@ -269,14 +281,14 @@ export default function DashboardHome() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: "Total Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
-          { label: "GST Liability", value: `₹${stats.totalGst.toLocaleString()}`, icon: FileText, color: "sky" },
-          { label: "Records", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
-          { label: "Active Clients", value: clients?.length.toString() || "0", icon: Briefcase, color: "purple" },
+          { label: "Gross Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
+          { label: "Tax Liability", value: `₹${stats.totalGst.toLocaleString()}`, icon: FileText, color: "sky" },
+          { label: "Active Records", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
+          { label: "Entities Managed", value: clients?.length.toString() || "0", icon: Briefcase, color: "purple" },
         ].map((item, i) => (
           <Card key={i} className="glass-card p-6">
-            <div className={`w-10 h-10 rounded-xl mb-4 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner`}>
-              <item.icon className="w-5 h-5" />
+            <div className={`w-9 h-9 rounded-xl mb-4 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner`}>
+              <item.icon className="w-4 h-4" />
             </div>
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{item.label}</div>
             <div className="text-xl font-bold text-white truncate tracking-tighter">{item.value}</div>

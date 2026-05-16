@@ -23,7 +23,7 @@
     --border: 230 30% 15%;
     --input: 230 30% 15%;
     --ring: 250 95% 70%;
-    --radius: 1rem;
+    --radius: 0.75rem;
   }
 }
 
@@ -36,13 +36,13 @@
   }
 }
 
+/* Reduced intensity for professional focus */
 .dreamy-bg {
   background: radial-gradient(circle at 50% 50%, #0a0e1a 0%, #02040a 100%);
   position: relative;
   overflow: hidden;
 }
 
-/* Grounded background effects - 50% intensity reduction */
 .dreamy-bg::before {
   content: "";
   position: absolute;
@@ -50,31 +50,25 @@
   left: -10%;
   width: 40%;
   height: 40%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.04) 0%, transparent 70%);
   filter: blur(80px);
-  animation: float 20s infinite alternate;
 }
 
 .glass-card {
-  @apply bg-white/[0.02] backdrop-blur-xl border border-white/[0.06] shadow-[0_4px_24px_0_rgba(0,0,0,0.4)];
-  transition: all 0.3s ease;
+  @apply bg-white/[0.01] backdrop-blur-md border border-white/[0.05] shadow-sm;
+  transition: all 0.2s ease;
 }
 
 .glass-card:hover {
-  @apply border-white/[0.12] bg-white/[0.03];
+  @apply border-white/[0.1] bg-white/[0.02];
 }
 
 .glow-text {
-  text-shadow: 0 0 15px rgba(129, 140, 248, 0.3);
-}
-
-@keyframes float {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(50px, 25px) scale(1.05); }
+  text-shadow: 0 0 10px rgba(129, 140, 248, 0.2);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
