@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useMemo } from 'react';
@@ -51,8 +52,14 @@ export default function DashboardHome() {
     );
   }, [db, user]);
 
-  const { data: invoices, loading } = useCollection(invoicesQuery);
-  const { data: profile } = useDoc(useMemoFirebase(() => (db && user ? doc(db, 'users', user.uid) : null), [db, user]));
+  const clientsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(collection(db, 'users', user.uid, 'clients'));
+  }, [db, user]);
+
+  const { data: invoices, loading: loadingInvoices } = useCollection(invoicesQuery);
+  const { data: clients, loading: loadingClients } = useCollection(clientsQuery);
+  const { data: profile, loading: loadingProfile } = useDoc(useMemoFirebase(() => (db && user ? doc(db, 'users', user.uid) : null), [db, user]));
 
   const stats = useMemo(() => {
     if (!invoices) return { totalSales: 0, totalGst: 0, count: 0, chartData: [] };
@@ -77,13 +84,13 @@ export default function DashboardHome() {
   const readinessSteps = [
     { label: "Configure Business Profile", done: !!profile?.businessName, href: "/dashboard/settings" },
     { label: "Verify GSTIN Identity", done: !!profile?.gstin, href: "/dashboard/settings" },
-    { label: "Add First Client Entity", done: false, href: "/dashboard/clients" }, // This could be checked by another collection hook
+    { label: "Add First Client Entity", done: !!clients && clients.length > 0, href: "/dashboard/clients" },
     { label: "Generate Tax Invoice", done: stats.count > 0, href: "/dashboard/invoices/new" }
   ];
 
   const readinessScore = Math.round((readinessSteps.filter(s => s.done).length / readinessSteps.length) * 100);
 
-  if (loading) {
+  if (loadingInvoices || loadingClients || loadingProfile) {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
         <div className="relative">
@@ -168,7 +175,7 @@ export default function DashboardHome() {
             <div className="relative z-10 space-y-6">
               <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Quick Insight</h3>
               <p className="text-sm font-bold leading-relaxed">
-                Your liability node for October is currently ₹{stats.totalGst.toLocaleString()}. 
+                Your liability node for this cycle is currently ₹{stats.totalGst.toLocaleString()}. 
                 Ensure all input tax credits are scanned to reduce this amount.
               </p>
               <Link href="/dashboard/ai">
@@ -261,7 +268,7 @@ export default function DashboardHome() {
           <div className="w-full space-y-3">
             <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/5">
               <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Data Integrity</span>
-              <span className="text-xs font-black text-emerald-400">OPTIMAL</span>
+              <span className={`text-xs font-black ${readinessScore === 100 ? 'text-emerald-400' : 'text-orange-400'}`}>{readinessScore === 100 ? 'OPTIMAL' : 'PENDING'}</span>
             </div>
             <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/5">
               <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Network Status</span>
