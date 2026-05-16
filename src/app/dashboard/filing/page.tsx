@@ -34,10 +34,10 @@ export default function GSTFiling() {
   const { data: invoices, loading } = useCollection(invoicesQuery);
 
   const filingStats = useMemo(() => {
-    if (!invoices) return { b2b: 0, totalTax: 0, count: 0 };
+    if (!invoices) return { b2b: 0, totalTax: 0, count: 0, isReady: false };
     const b2b = invoices.filter(inv => inv.clientGstin).length;
     const totalTax = invoices.reduce((acc, inv) => acc + (inv.gstAmount || 0), 0);
-    return { b2b, totalTax, count: invoices.length };
+    return { b2b, totalTax, count: invoices.length, isReady: invoices.length > 0 };
   }, [invoices]);
 
   if (loading) {
@@ -91,21 +91,26 @@ export default function GSTFiling() {
                       <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Outward Supplies Detail</p>
                     </div>
                   </div>
-                  <Badge className="rounded-full border-emerald-500/30 text-emerald-400 bg-emerald-500/10 px-4 py-1 font-black text-[10px]">READY</Badge>
+                  <Badge className={cn(
+                    "rounded-full px-4 py-1 font-black text-[10px]",
+                    filingStats.isReady ? "border-emerald-500/30 text-emerald-400 bg-emerald-500/10" : "border-slate-500/30 text-slate-500 bg-slate-500/10"
+                  )}>
+                    {filingStats.isReady ? "READY" : "NO DATA"}
+                  </Badge>
                 </div>
                 <div className="space-y-3 mb-8">
                   <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                     <span className="text-slate-500">Verification</span>
-                    <span className="text-white">100%</span>
+                    <span className="text-white">{filingStats.isReady ? '100%' : '0%'}</span>
                   </div>
-                  <Progress value={100} className="h-2 bg-slate-800" />
+                  <Progress value={filingStats.isReady ? 100 : 0} className="h-2 bg-slate-800" />
                 </div>
                 <div className="flex gap-4">
                   <Button variant="outline" className="glass-card flex-grow h-12 rounded-xl font-bold text-xs uppercase tracking-widest">
                     <Download className="w-4 h-4 mr-2" />
                     Export JSON
                   </Button>
-                  <Button className="bg-indigo-500 hover:bg-indigo-600 flex-grow h-12 rounded-xl font-black text-xs uppercase tracking-widest">
+                  <Button disabled={!filingStats.isReady} className="bg-indigo-500 hover:bg-indigo-600 flex-grow h-12 rounded-xl font-black text-xs uppercase tracking-widest">
                     Begin Filing
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
@@ -195,10 +200,10 @@ export default function GSTFiling() {
             </h4>
             <div className="space-y-5">
               {[
-                { label: "Serial Sequence Lock", done: true },
-                { label: "GSTIN Auth Verify", done: true },
+                { label: "Serial Sequence Lock", done: filingStats.isReady },
+                { label: "GSTIN Auth Verify", done: filingStats.isReady },
                 { label: "RCM Transmission", done: false },
-                { label: "Credit Note Sync", done: true },
+                { label: "Credit Note Sync", done: filingStats.isReady },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/5">
                   {item.done ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Clock className="w-4 h-4 text-slate-600" />}

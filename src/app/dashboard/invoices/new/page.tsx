@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   ArrowLeft, 
@@ -39,13 +39,21 @@ export default function NewInvoice() {
 
   // Form State
   const [formData, setFormData] = useState({
-    invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
+    invoiceNumber: '', // Will be set on mount to avoid hydration mismatch
     clientName: '',
     clientGstin: '',
     date: new Date().toISOString().split('T')[0],
     amount: '',
     status: 'Sent'
   });
+
+  useEffect(() => {
+    // Set random ID only on client side
+    setFormData(prev => ({
+      ...prev,
+      invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`
+    }));
+  }, []);
 
   const gstRate = 0.18; // Default 18% GST
   const taxableAmount = parseFloat(formData.amount) || 0;
