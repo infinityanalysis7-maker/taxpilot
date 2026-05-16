@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Topbar } from '@/components/dashboard/topbar';
 import { useUser } from '@/firebase';
@@ -14,15 +14,20 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useUser();
   const router = useRouter();
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
-  // SECURE AUTH GUARD: Protections for sensitive routes
+  // SECURE AUTH GUARD
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
+    if (!loading) {
+      if (!user) {
+        router.push('/login');
+      } else {
+        setIsAuthorized(true);
+      }
     }
   }, [user, loading, router]);
 
-  if (loading || !user) {
+  if (loading || !isAuthorized) {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-white">
         <Loader2 className="w-10 h-10 text-indigo-400 animate-spin mb-4" />

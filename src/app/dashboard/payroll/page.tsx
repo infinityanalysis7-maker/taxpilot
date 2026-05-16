@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -27,22 +26,22 @@ export default function PayrollPage() {
   const db = useFirestore();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const [formData, setFormData] = useState({
     month: '',
-    employeeCount: 0,
-    totalWages: 0,
+    employeeCount: 5,
+    totalWages: 100000,
   });
 
-  // Initialize with current month
+  // Hydration fix: Set dynamic dates only after component mounts on client
   useEffect(() => {
     const now = new Date();
     setFormData(prev => ({
       ...prev,
       month: now.toLocaleString('default', { month: 'long', year: 'numeric' }),
-      employeeCount: 5,
-      totalWages: 100000
     }));
+    setMounted(true);
   }, []);
 
   // Statutory Rates for India
@@ -78,6 +77,8 @@ export default function PayrollPage() {
       .catch(() => toast({ title: "Sync Error", description: "Could not save payroll record.", variant: "destructive" }))
       .finally(() => setIsSaving(false));
   };
+
+  if (!mounted) return null;
 
   return (
     <div className="space-y-10 pb-20">

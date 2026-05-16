@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { 
   Calendar, 
   CheckCircle2, 
@@ -39,6 +39,11 @@ export default function DashboardHome() {
   const { user } = useUser();
   const db = useFirestore();
   const fy = getFinancialYear();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const invoicesQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -68,7 +73,8 @@ export default function DashboardHome() {
     
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const grouped = invoices.reduce((acc: any, inv) => {
-      const date = inv.createdAt?.seconds ? new Date(inv.createdAt.seconds * 1000) : new Date();
+      // Use local date or fall back safely - ensuring consistency for hydration
+      const date = inv.createdAt?.seconds ? new Date(inv.createdAt.seconds * 1000) : new Date(2025, 0, 1);
       const month = monthNames[date.getMonth()];
       if (!acc[month]) acc[month] = { name: month, sales: 0, tax: 0 };
       acc[month].sales += inv.amount || 0;
@@ -89,7 +95,7 @@ export default function DashboardHome() {
 
   const readinessScore = Math.round((readinessSteps.filter(s => s.done).length / readinessSteps.length) * 100);
 
-  if (loadingInvoices || loadingClients || loadingProfile) {
+  if (!mounted || loadingInvoices || loadingClients || loadingProfile) {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
         <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
@@ -266,11 +272,11 @@ export default function DashboardHome() {
           { label: "Total Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
           { label: "GST Liability", value: `₹${stats.totalGst.toLocaleString()}`, icon: FileText, color: "sky" },
           { label: "Records", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
-          { label: "Active Clients", value: clients?.length.toString() || "0", icon: BRIEFCASE_ICON, color: "purple" },
+          { label: "Active Clients", value: clients?.length.toString() || "0", icon: Briefcase, color: "purple" },
         ].map((item, i) => (
           <Card key={i} className="glass-card p-6">
             <div className={`w-10 h-10 rounded-xl mb-4 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner`}>
-              {React.createElement(item.icon === BRIEFCASE_ICON ? Briefcase : item.icon, { className: "w-5 h-5" })}
+              <item.icon className="w-5 h-5" />
             </div>
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{item.label}</div>
             <div className="text-xl font-bold text-white truncate tracking-tighter">{item.value}</div>
@@ -280,6 +286,3 @@ export default function DashboardHome() {
     </div>
   );
 }
-
-// Fixed icon reference for safety
-const BRIEFCASE_ICON = 'briefcase';
