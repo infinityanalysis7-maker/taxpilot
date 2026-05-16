@@ -32,6 +32,23 @@
       },
       "required": ["invoiceNumber", "clientName", "amount", "status"]
     },
+    "EWayBill": {
+      "title": "E-Way Bill",
+      "description": "Electronic way bill for movement of goods.",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "transporterId": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "fromAddress": { "type": "string" },
+        "toAddress": { "type": "string" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Active", "Expired", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["billNumber", "invoiceId", "vehicleNumber", "expiryDate"]
+    },
     "Expense": {
       "title": "Business Expense",
       "description": "A purchase receipt for Input Tax Credit tracking.",
@@ -129,6 +146,10 @@
     "/users/{userId}/invoices/{invoiceId}": {
       "schema": "#/backend/entities/Invoice",
       "description": "Collection of GST invoices for a specific user."
+    },
+    "/users/{userId}/ewaybills/{billId}": {
+      "schema": "#/backend/entities/EWayBill",
+      "description": "Collection of logistics E-Way bills."
     },
     "/users/{userId}/expenses/{expenseId}": {
       "schema": "#/backend/entities/Expense",

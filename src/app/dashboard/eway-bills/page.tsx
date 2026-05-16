@@ -1,0 +1,187 @@
+
+"use client"
+
+import React from 'react';
+import { 
+  Truck, 
+  ArrowRight, 
+  Clock, 
+  MapPin, 
+  AlertCircle,
+  Plus,
+  Search,
+  MoreVertical,
+  Loader2,
+  Package
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { useFirestore, useUser, useCollection } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { useMemoFirebase } from '@/firebase/use-memo-firebase';
+import { cn } from '@/lib/utils';
+import Link from 'next/link';
+
+export default function EWayBills() {
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const billsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(collection(db, 'users', user.uid, 'ewaybills'), orderBy('createdAt', 'desc'));
+  }, [db, user]);
+
+  const { data: bills, loading } = useCollection(billsQuery);
+
+  return (
+    <div className="space-y-10 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <Badge className="bg-sky-500/10 text-sky-400 border-sky-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
+            Logistics Protocol
+          </Badge>
+          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">E-Way Bill <span className="text-sky-400">Manager</span></h1>
+          <p className="text-slate-400 text-lg">Electronic way bill tracking and mission-critical logistics compliance.</p>
+        </div>
+        <Link href="/dashboard/invoices">
+          <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-sky-600 to-sky-400 hover:scale-105 transition-all shadow-xl shadow-sky-500/30 font-black uppercase tracking-widest">
+            <Plus className="w-5 h-5 mr-3" />
+            New Transport Node
+          </Button>
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <Card className="lg:col-span-3 bg-slate-900 border-white/5 glass-card p-0 overflow-hidden neo-3d">
+          <div className="p-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="relative flex-grow max-w-md">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Input placeholder="Search bill #, vehicle, or destination..." className="pl-12 bg-white/[0.03] border-white/10 rounded-xl" />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="rounded-xl border-white/10 h-12 px-6 font-bold text-xs uppercase tracking-widest text-slate-400">
+                Filters
+              </Button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 border-b border-white/5">
+                <tr>
+                  <th className="px-8 py-6">Bill & Trajectory</th>
+                  <th className="px-8 py-6">Vehicle Details</th>
+                  <th className="px-8 py-6">Status</th>
+                  <th className="px-8 py-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.03]">
+                {loading ? (
+                  <tr>
+                    <td colSpan={4} className="py-24 text-center">
+                      <Loader2 className="w-10 h-10 animate-spin text-sky-400 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Syncing Transport Nodes...</p>
+                    </td>
+                  </tr>
+                ) : bills?.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-24 text-center">
+                      <Truck className="w-16 h-16 text-slate-800 mx-auto mb-6 opacity-50" />
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">No Active Logistics Missions</p>
+                      <p className="text-xs text-slate-700 mt-2">Generate an E-Way bill from an invoice to begin.</p>
+                    </td>
+                  </tr>
+                ) : bills?.map((bill) => (
+                  <tr key={bill.id} className="group hover:bg-white/[0.01] transition-colors">
+                    <td className="px-8 py-8">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-sky-500/10 flex items-center justify-center text-sky-400 shadow-inner">
+                          <Package className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <div className="font-black text-white text-base tracking-tight">{bill.billNumber}</div>
+                          <div className="flex items-center gap-2 mt-1 text-[9px] font-bold text-slate-500 uppercase tracking-widest">
+                            <MapPin className="w-3 h-3 text-sky-400" />
+                            {bill.fromAddress} <ArrowRight className="w-3 h-3 mx-1" /> {bill.toAddress}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-8 py-8">
+                      <div className="font-black text-slate-300 font-mono text-sm">{bill.vehicleNumber}</div>
+                      <div className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">ID: {bill.transporterId || 'NA'}</div>
+                    </td>
+                    <td className="px-8 py-8">
+                      <Badge className={cn(
+                        "rounded-full font-black text-[9px] tracking-widest uppercase px-3 py-1",
+                        bill.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                      )}>
+                        {bill.status}
+                      </Badge>
+                      <div className="flex items-center gap-1.5 mt-2 text-[9px] text-slate-500 font-bold">
+                        <Clock className="w-3 h-3" />
+                        Expires: {new Date(bill.expiryDate).toLocaleDateString()}
+                      </div>
+                    </td>
+                    <td className="px-8 py-8 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-slate-600 hover:text-white"><MoreVertical className="w-5 h-5" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-slate-950 border-white/10 text-white rounded-2xl p-2">
+                          <DropdownMenuItem className="focus:bg-sky-500/20 rounded-xl p-3 font-bold">View PDF</DropdownMenuItem>
+                          <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold">Cancel Bill</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <div className="space-y-8">
+          <Card className="bg-sky-600 p-10 rounded-[40px] shadow-2xl border-none relative overflow-hidden group">
+             <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform">
+              <Truck className="w-24 h-24" />
+            </div>
+            <div className="relative z-10 space-y-10">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Trajectory Status</h3>
+              <div className="space-y-6">
+                <div>
+                  <div className="text-[9px] font-black uppercase opacity-60 mb-2 tracking-widest">Active Bills</div>
+                  <div className="text-4xl font-black tracking-tighter">{bills?.filter(b => b.status === 'Active').length || 0}</div>
+                </div>
+                <div className="pt-6 border-t border-white/10">
+                  <p className="text-[10px] font-bold text-sky-100 leading-relaxed uppercase tracking-widest">
+                    Your transport nodes are currently within legal compliance parameters.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="glass-card p-10 rounded-[40px] neo-3d border-white/[0.05]">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8 flex items-center gap-3">
+              <AlertCircle className="w-4 h-4 text-orange-500" />
+              Proximity Alerts
+            </h3>
+            <div className="space-y-6 text-center py-6">
+               <Clock className="w-10 h-10 text-slate-800 mx-auto mb-4" />
+               <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">No Expiry Threats Detected</p>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

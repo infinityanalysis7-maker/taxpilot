@@ -11,7 +11,8 @@ import {
   MoreVertical,
   Filter,
   ArrowUpRight,
-  Loader2
+  Loader2,
+  Truck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -137,6 +138,11 @@ export default function InvoicesList() {
                     </td>
                     <td className="px-6 py-6 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <Link href={`/dashboard/invoices/eway-bill/${inv.id}`}>
+                           <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-sky-400 hover:bg-sky-500/10" title="Generate E-Way Bill">
+                            <Truck className="w-4 h-4" />
+                          </Button>
+                        </Link>
                         <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10">
                           <Download className="w-4 h-4" />
                         </Button>

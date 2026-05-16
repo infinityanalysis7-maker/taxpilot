@@ -18,7 +18,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  Receipt
+  Receipt,
+  Truck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { signOut } from 'firebase/auth';
 const menuItems = [
   { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
   { icon: FileText, label: 'Invoicing', href: '/dashboard/invoices' },
+  { icon: Truck, label: 'E-Way Bills', href: '/dashboard/eway-bills' },
   { icon: Receipt, label: 'Expenses (ITC)', href: '/dashboard/expenses' },
   { icon: Send, label: 'GST Filing', href: '/dashboard/filing' },
   { icon: Calculator, label: 'ITR Assistant', href: '/dashboard/itr' },
