@@ -40,6 +40,22 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["question", "answer", "createdAt"]
+    },
+    "TaxComputation": {
+      "title": "Tax Computation",
+      "description": "A saved ITR calculation for a financial year.",
+      "type": "object",
+      "properties": {
+        "financialYear": { "type": "string" },
+        "income": { "type": "number" },
+        "deductions": { "type": "number" },
+        "hra": { "type": "number" },
+        "oldTax": { "type": "number" },
+        "newTax": { "type": "number" },
+        "recommendedRegime": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["financialYear", "income", "oldTax", "newTax"]
     }
   },
   "auth": {
@@ -47,16 +63,20 @@
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": "#/entities/UserProfile",
+      "schema": "#/backend/entities/UserProfile",
       "description": "User profile data."
     },
     "/users/{userId}/invoices/{invoiceId}": {
-      "schema": "#/entities/Invoice",
+      "schema": "#/backend/entities/Invoice",
       "description": "Collection of GST invoices for a specific user."
     },
     "/users/{userId}/taxNotes/{noteId}": {
-      "schema": "#/entities/TaxNote",
+      "schema": "#/backend/entities/TaxNote",
       "description": "Collection of saved AI tax guidance for a specific user."
+    },
+    "/users/{userId}/computations/{compId}": {
+      "schema": "#/backend/entities/TaxComputation",
+      "description": "Saved tax planning records."
     }
   }
 }

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -8,19 +9,43 @@ import {
   CheckCircle2, 
   TrendingUp,
   AlertTriangle,
-  FileText
+  FileText,
+  Save,
+  Loader2,
+  History
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { useFirestore, useUser, useCollection } from '@/firebase';
+import { collection, addDoc, serverTimestamp, query, orderBy, limit } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 
 export default function ITRAssistant() {
   const [income, setIncome] = useState(1200000);
   const [deductions, setDeductions] = useState(150000);
   const [hra, setHra] = useState(50000);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const { user } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+
+  const computationsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'computations'),
+      orderBy('createdAt', 'desc'),
+      limit(5)
+    );
+  }, [db, user]);
+
+  const { data: recentComputations, loading: loadingHistory } = useCollection(computationsQuery);
 
   // Simplified calculation for FY 24-25
   const calculateTax = (regime: 'old' | 'new') => {
@@ -31,10 +56,9 @@ export default function ITRAssistant() {
       taxable = Math.max(0, income - 75000); // Standard deduction increased for new regime FY 24-25
     }
 
-    // Simplified slab calculation
     let tax = 0;
     if (regime === 'new') {
-      if (taxable <= 700000) tax = 0; // Rebate
+      if (taxable <= 700000) tax = 0; 
       else if (taxable <= 300000) tax = 0;
       else if (taxable <= 600000) tax = (taxable - 300000) * 0.05;
       else if (taxable <= 900000) tax = 15000 + (taxable - 600000) * 0.10;
@@ -56,11 +80,57 @@ export default function ITRAssistant() {
   const savings = Math.abs(oldTax - newTax);
   const betterRegime = oldTax < newTax ? 'old' : 'new';
 
+  const handleSaveComputation = () => {
+    if (!user || !db) return;
+    setIsSaving(true);
+
+    const compData = {
+      financialYear: '2024-25',
+      income,
+      deductions,
+      hra,
+      oldTax,
+      newTax,
+      recommendedRegime: betterRegime,
+      createdAt: serverTimestamp()
+    };
+
+    const compRef = collection(db, 'users', user.uid, 'computations');
+
+    addDoc(compRef, compData)
+      .then(() => {
+        toast({
+          title: "Computation Saved",
+          description: "Your tax planning details have been stored securely."
+        });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: compRef.path,
+          operation: 'create',
+          requestResourceData: compData
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setIsSaving(false));
+  };
+
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">ITR Filing Assistant</h1>
-        <p className="text-slate-400">Optimize your taxes for FY 2024-25 (AY 2025-26).</p>
+    <div className="space-y-8 pb-20">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">ITR Filing Assistant</h1>
+          <p className="text-slate-400">Optimize your taxes for FY 2024-25 (AY 2025-26).</p>
+        </div>
+        <Button 
+          variant="outline" 
+          onClick={handleSaveComputation} 
+          disabled={isSaving}
+          className="bg-slate-900 border-white/5 rounded-xl"
+        >
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+          Save Planning
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -145,71 +215,80 @@ export default function ITRAssistant() {
             </div>
             <CardContent className="p-8 relative z-10">
               <div className="text-xs font-bold uppercase tracking-[0.2em] mb-2 opacity-80">Recommended Regime</div>
-              <div className="text-4xl font-black mb-6">{betterRegime === 'new' ? 'New Tax Regime' : 'Old Tax Regime'}</div>
+              <div className="text-4xl font-black mb-6">{betterRegime === 'new' ? 'New Regime' : 'Old Regime'}</div>
               <div className="flex items-center gap-2 p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 mb-8">
                 <CheckCircle2 className="w-5 h-5 text-white" />
-                <span className="text-sm font-bold">You save ₹{savings.toLocaleString()} yearly!</span>
+                <span className="text-sm font-bold">Save ₹{savings.toLocaleString()} yearly!</span>
               </div>
-              <Button className="w-full bg-white text-[#0F172A] hover:bg-white/90 rounded-2xl h-14 font-black">
-                Select This Regime
+              <Button 
+                onClick={handleSaveComputation}
+                className="w-full bg-white text-indigo-600 hover:bg-white/90 rounded-2xl h-14 font-black"
+              >
+                Choose & Save Planning
               </Button>
             </CardContent>
           </Card>
 
+          {/* Recent Computations */}
           <Card className="bg-slate-900 border-white/5">
-            <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Regime Comparison</CardTitle>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold flex items-center gap-2">
+                <History className="w-4 h-4 text-slate-500" />
+                Recent Planning
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex justify-between items-end">
-                <div>
-                  <div className="text-xs text-slate-500 mb-1">Old Regime Tax</div>
-                  <div className="text-xl font-bold">₹{oldTax.toLocaleString()}</div>
-                </div>
-                {betterRegime === 'old' && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/20 mb-1">WINNER</Badge>}
-              </div>
-              <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-slate-600" style={{ width: `${(oldTax / Math.max(oldTax, newTax)) * 100}%` }} />
-              </div>
-              
-              <div className="flex justify-between items-end pt-2">
-                <div>
-                  <div className="text-xs text-slate-500 mb-1">New Regime Tax</div>
-                  <div className="text-xl font-bold">₹{newTax.toLocaleString()}</div>
-                </div>
-                {betterRegime === 'new' && <Badge className="bg-indigo-500/20 text-indigo-400 border-indigo-500/20 mb-1">WINNER</Badge>}
-              </div>
-              <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-indigo-500" style={{ width: `${(newTax / Math.max(oldTax, newTax)) * 100}%` }} />
-              </div>
+              {loadingHistory ? (
+                <div className="flex justify-center p-4"><Loader2 className="w-4 h-4 animate-spin text-indigo-500" /></div>
+              ) : recentComputations?.length === 0 ? (
+                <p className="text-xs text-slate-500 italic">No saved records yet.</p>
+              ) : (
+                recentComputations?.map((comp, i) => (
+                  <div key={comp.id} className="p-3 rounded-xl bg-slate-800/50 border border-white/5 flex justify-between items-center">
+                    <div>
+                      <div className="text-xs font-bold text-white">₹{comp.income.toLocaleString()} Income</div>
+                      <div className="text-[10px] text-slate-500">FY {comp.financialYear}</div>
+                    </div>
+                    <Badge variant="outline" className={`rounded-lg ${comp.recommendedRegime === 'new' ? 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10' : 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'}`}>
+                      {comp.recommendedRegime.toUpperCase()}
+                    </Badge>
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {/* Regime Explained */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-        <div className="space-y-4">
-          <h3 className="text-xl font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-indigo-400" />
-            Why New Regime? (FY 24-25)
-          </h3>
-          <ul className="space-y-2 text-slate-400 text-sm">
-            <li>• Standard deduction increased to ₹75,000.</li>
-            <li>• No tax on income up to ₹7,00,000 (Section 87A rebate).</li>
-            <li>• Simpler filing, no need to keep deduction receipts.</li>
-          </ul>
-        </div>
-        <div className="space-y-4">
-          <h3 className="text-xl font-bold flex items-center gap-2 text-rose-400">
-            <AlertTriangle className="w-5 h-5" />
-            Important Note
-          </h3>
-          <p className="text-slate-400 text-sm leading-relaxed">
-            The Old Regime is better only if your total deductions (80C, HRA, Medical Insurance) exceed ₹3,75,000 for a salary of ₹12,00,000. Check your rent receipts and LIC premiums carefully.
-          </p>
-        </div>
-      </div>
+      {/* Comparison Chart */}
+      <Card className="bg-slate-900 border-white/5">
+        <CardHeader>
+          <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Regime Comparison</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex justify-between items-end">
+            <div>
+              <div className="text-xs text-slate-500 mb-1">Old Regime Tax</div>
+              <div className="text-xl font-bold">₹{oldTax.toLocaleString()}</div>
+            </div>
+            {betterRegime === 'old' && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/20 mb-1">WINNER</Badge>}
+          </div>
+          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-full bg-slate-600" style={{ width: `${(oldTax / Math.max(oldTax, newTax)) * 100}%` }} />
+          </div>
+          
+          <div className="flex justify-between items-end pt-2">
+            <div>
+              <div className="text-xs text-slate-500 mb-1">New Regime Tax</div>
+              <div className="text-xl font-bold">₹{newTax.toLocaleString()}</div>
+            </div>
+            {betterRegime === 'new' && <Badge className="bg-indigo-500/20 text-indigo-400 border-indigo-500/20 mb-1">WINNER</Badge>}
+          </div>
+          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-full bg-indigo-500" style={{ width: `${(newTax / Math.max(oldTax, newTax)) * 100}%` }} />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
