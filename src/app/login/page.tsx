@@ -32,7 +32,7 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         title: "Login Failed",
-        description: "Invalid email or password.",
+        description: error.message || "Invalid email or password.",
         variant: "destructive"
       });
     } finally {
@@ -45,13 +45,18 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      // Ensure popup works in various environments
+      provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
       toast({ title: "Success", description: "Signed in with Google." });
       router.push('/dashboard');
     } catch (error: any) {
+      console.error("Auth Error:", error);
       toast({
         title: "Sign in Failed",
-        description: "Please check your Google account settings.",
+        description: error.code === 'auth/popup-blocked' 
+          ? "The login popup was blocked. Please enable popups for this site." 
+          : "Please check your Google account settings or authorized domains.",
         variant: "destructive"
       });
     } finally {
