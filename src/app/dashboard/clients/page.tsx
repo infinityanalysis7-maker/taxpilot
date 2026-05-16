@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -7,11 +8,21 @@ import {
   MoreVertical, 
   Loader2,
   Mail,
-  Building
+  Building,
+  Save
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -30,7 +41,16 @@ export default function ClientManager() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
-  const [isAdding, setIsAdding] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const [formData, setFormData] = useState({
+    name: '',
+    gstin: '',
+    email: '',
+    type: 'Pvt Ltd',
+    complianceStatus: 'Healthy' as const
+  });
 
   const clientsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -39,25 +59,23 @@ export default function ClientManager() {
 
   const { data: clients, loading } = useCollection(clientsQuery);
 
-  const handleAddClient = async () => {
+  const handleAddClient = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!user || !db) return;
-    setIsAdding(true);
+    setIsSubmitting(true);
     
-    const clientData = {
-      name: 'Sample Business Ltd',
-      gstin: '29AAAAA0000A1Z5',
-      email: 'client@example.com',
-      type: 'Pvt Ltd',
-      complianceStatus: 'Healthy' as const
-    };
-
-    addClientNode(db, user.uid, clientData);
-    logActivity(db, user.uid, 'ADD_CLIENT', { name: clientData.name });
-    
-    setTimeout(() => {
-      setIsAdding(false);
-      toast({ title: "Node Activated", description: `${clientData.name} added to fleet.` });
-    }, 500);
+    try {
+      addClientNode(db, user.uid, formData);
+      logActivity(db, user.uid, 'ADD_CLIENT', { name: formData.name });
+      
+      toast({ title: "Node Activated", description: `${formData.name} added to fleet.` });
+      setOpen(false);
+      setFormData({ name: '', gstin: '', email: '', type: 'Pvt Ltd', complianceStatus: 'Healthy' });
+    } catch (error) {
+      toast({ title: "Sync Error", description: "Could not initialize client node.", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDeleteClient = (id: string, name: string) => {
@@ -77,10 +95,67 @@ export default function ClientManager() {
           <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">CA Client <span className="text-indigo-500">Fleet</span></h1>
           <p className="text-slate-400 text-lg">Manage multiple business entities from a single high-fidelity dashboard.</p>
         </div>
-        <Button onClick={handleAddClient} disabled={isAdding} className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
-          {isAdding ? <Loader2 className="animate-spin mr-3 w-5 h-5" /> : <UserPlus className="w-5 h-5 mr-3" />}
-          Add Client
-        </Button>
+        
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
+              <UserPlus className="w-5 h-5 mr-3" />
+              Add Client
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="bg-slate-950 border-white/10 text-white rounded-[40px] max-w-xl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black tracking-tighter uppercase mb-6">Initialize Client Node</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleAddClient} className="space-y-6">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Legal Entity Name</Label>
+                <Input 
+                  value={formData.name}
+                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  className="bg-slate-900 border-white/10 h-12"
+                  placeholder="e.g. Acme Solutions"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">GSTIN (Optional)</Label>
+                  <Input 
+                    value={formData.gstin}
+                    onChange={e => setFormData({...formData, gstin: e.target.value})}
+                    className="bg-slate-900 border-white/10 h-12 font-mono uppercase"
+                    placeholder="29AAAAA0000A1Z5"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Entity Type</Label>
+                  <Input 
+                    value={formData.type}
+                    onChange={e => setFormData({...formData, type: e.target.value})}
+                    className="bg-slate-900 border-white/10 h-12"
+                    placeholder="Pvt Ltd / LLP"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Contact Email</Label>
+                <Input 
+                  type="email"
+                  value={formData.email}
+                  onChange={e => setFormData({...formData, email: e.target.value})}
+                  className="bg-slate-900 border-white/10 h-12"
+                  placeholder="admin@client.com"
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-indigo-500 hover:bg-indigo-600 rounded-2xl font-black uppercase tracking-widest shadow-xl">
+                {isSubmitting ? <Loader2 className="animate-spin w-5 h-5" /> : <Save className="w-5 h-5 mr-3" />}
+                Authorize Transmission
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -94,7 +169,7 @@ export default function ClientManager() {
             <Users className="w-16 h-16 text-slate-800 mx-auto mb-6 opacity-50" />
             <h3 className="text-2xl font-black mb-2 text-white">No Clients Registered</h3>
             <p className="text-slate-500 font-medium mb-10 uppercase tracking-widest text-[10px]">Your professional fleet is currently empty.</p>
-            <Button variant="outline" onClick={handleAddClient} className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-xs glass-card">Quick Add Demo Node</Button>
+            <Button variant="outline" onClick={() => setOpen(true)} className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-xs glass-card">Initialize First Node</Button>
           </Card>
         ) : clients?.map((client) => (
           <Card key={client.id} className="glass-card neo-3d group p-8 hover:border-indigo-500/40 transition-all">
@@ -112,7 +187,7 @@ export default function ClientManager() {
             
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-white tracking-tight">{client.name}</h3>
-              <p className="text-[10px] font-black font-mono text-slate-500 uppercase tracking-widest">{client.type} • ID: {client.gstin}</p>
+              <p className="text-[10px] font-black font-mono text-slate-500 uppercase tracking-widest">{client.type} • ID: {client.gstin || 'UNREGISTERED'}</p>
             </div>
               
             <div className="mt-8 pt-8 border-t border-white/5 space-y-4">

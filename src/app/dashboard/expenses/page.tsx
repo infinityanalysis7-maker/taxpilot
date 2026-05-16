@@ -40,6 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { logActivity } from '@/services/activity-service';
 
 export default function ExpensesTracker() {
   const { user } = useUser();
@@ -79,6 +80,7 @@ export default function ExpensesTracker() {
         const expenseRef = collection(db, 'users', user.uid, 'expenses');
         addDoc(expenseRef, expenseData)
           .then(() => {
+            logActivity(db, user.uid, 'SCAN_RECEIPT', { merchant: result.merchantName, amount: result.totalAmount });
             toast({ title: "Expense Locked", description: `Recorded ₹${result.totalAmount} from ${result.merchantName}` });
           })
           .catch(err => {
@@ -90,8 +92,13 @@ export default function ExpensesTracker() {
           });
       };
       reader.readAsDataURL(file);
-    } catch (error) {
-      toast({ title: "AI Sync Error", description: "Could not decode receipt metadata.", variant: "destructive" });
+    } catch (error: any) {
+      const isQuota = error.message?.includes('quota') || error.message?.includes('rate');
+      toast({ 
+        title: isQuota ? "AI Quota Reached" : "AI Sync Error", 
+        description: isQuota ? "Please wait 60s for next scan." : "Could not decode receipt metadata.", 
+        variant: "destructive" 
+      });
     } finally {
       setIsProcessing(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -101,12 +108,16 @@ export default function ExpensesTracker() {
   const deleteExpense = (id: string) => {
     if (!user || !db) return;
     const expenseRef = doc(db, 'users', user.uid, 'expenses', id);
-    deleteDoc(expenseRef).catch(e => {
-       errorEmitter.emit('permission-error', new FirestorePermissionError({
+    deleteDoc(expenseRef)
+      .then(() => {
+        logActivity(db, user.uid, 'DELETE_EXPENSE', { id });
+      })
+      .catch(e => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: expenseRef.path,
           operation: 'delete'
         }));
-    });
+      });
   };
 
   const totalGstCredit = expenses?.reduce((acc, exp) => acc + (exp.gstAmount || 0), 0) || 0;
@@ -170,7 +181,7 @@ export default function ExpensesTracker() {
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="py-24 text-center">
-                      <Loader2 className="w-10 h-10 animate-spin text-indigo-500 mx-auto mb-4" />
+                      <Loader2 className="w-10 h-10 animate-spin text-indigo-400 mx-auto mb-4" />
                       <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Decrypting Expense Nodes...</p>
                     </td>
                   </tr>

@@ -22,6 +22,7 @@ import { doc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { logActivity } from '@/services/activity-service';
 import Link from 'next/link';
 
 export default function GenerateEWayBill() {
@@ -65,6 +66,7 @@ export default function GenerateEWayBill() {
 
     addDoc(billsRef, ewayBillData)
       .then(() => {
+        logActivity(db, user.uid, 'GENERATE_EWAY_BILL', { billNumber: ewayBillData.billNumber, invoiceId: params.id });
         toast({
           title: "E-Way Bill Generated",
           description: "Logistics node has been activated successfully.",
