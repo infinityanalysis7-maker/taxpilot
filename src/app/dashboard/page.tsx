@@ -4,25 +4,20 @@
 import React, { useMemo } from 'react';
 import { 
   ArrowUpRight, 
-  ArrowDownRight, 
   Calendar, 
-  AlertCircle, 
   CheckCircle2,
   TrendingUp,
   Receipt,
   Loader2,
   Zap,
-  Star,
   ShieldCheck,
   ChevronRight,
-  Circle
+  Circle,
+  FileText
 } from 'lucide-react';
 import { 
   Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle,
-  CardDescription
+  CardContent
 } from '@/components/ui/card';
 import { 
   AreaChart,
@@ -62,7 +57,7 @@ export default function DashboardHome() {
   const { data: profile, loading: loadingProfile } = useDoc(useMemoFirebase(() => (db && user ? doc(db, 'users', user.uid) : null), [db, user]));
 
   const stats = useMemo(() => {
-    if (!invoices) return { totalSales: 0, totalGst: 0, count: 0, chartData: [] };
+    if (!invoices || invoices.length === 0) return { totalSales: 0, totalGst: 0, count: 0, chartData: [] };
 
     const totalSales = invoices.reduce((acc, inv) => acc + (inv.amount || 0), 0);
     const totalGst = invoices.reduce((acc, inv) => acc + (inv.gstAmount || 0), 0);
@@ -175,8 +170,9 @@ export default function DashboardHome() {
             <div className="relative z-10 space-y-6">
               <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Quick Insight</h3>
               <p className="text-sm font-bold leading-relaxed">
-                Your liability node for this cycle is currently ₹{stats.totalGst.toLocaleString()}. 
-                Ensure all input tax credits are scanned to reduce this amount.
+                {stats.count > 0 
+                  ? `Your liability node for this cycle is currently ₹${stats.totalGst.toLocaleString()}. Ensure all input tax credits are scanned to reduce this amount.`
+                  : "Welcome to TaxPilot. Start by creating your first invoice to monitor your tax orbit."}
               </p>
               <Link href="/dashboard/ai">
                 <Button className="w-full bg-white text-indigo-600 hover:bg-indigo-50 rounded-xl font-black uppercase text-[10px] tracking-widest h-12">
@@ -194,10 +190,12 @@ export default function DashboardHome() {
               <h3 className="text-2xl font-black tracking-tight mb-1">Financial Trajectory</h3>
               <p className="text-slate-500 text-sm font-medium uppercase tracking-widest">Revenue vs Tax Correlation</p>
             </div>
-            <div className="flex gap-6 text-[10px] font-black uppercase tracking-widest">
-              <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,1)]" /> Revenue</div>
-              <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,1)]" /> Tax</div>
-            </div>
+            {stats.chartData.length > 0 && (
+              <div className="flex gap-6 text-[10px] font-black uppercase tracking-widest">
+                <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,1)]" /> Revenue</div>
+                <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,1)]" /> Tax</div>
+              </div>
+            )}
           </div>
           <div className="h-[350px]">
             {stats.chartData.length > 0 ? (
@@ -239,6 +237,7 @@ export default function DashboardHome() {
               <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-4">
                 <Receipt className="w-12 h-12 opacity-20" />
                 <p className="text-xs font-black uppercase tracking-[0.3em]">No Transmission Detected</p>
+                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest max-w-[200px] text-center">Charts will populate once your first GST invoice is transmitted.</p>
               </div>
             )}
           </div>

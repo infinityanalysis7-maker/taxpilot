@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { 
   Send, 
   FileCheck, 
@@ -29,7 +29,6 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function GSTFiling() {
   const { user } = useUser();
@@ -88,9 +87,6 @@ export default function GSTFiling() {
           <p className="text-slate-400 mt-2 text-lg">Prepare and file your GSTR-1 and GSTR-3B returns with precision.</p>
         </div>
         <div className="flex gap-4">
-          <Button variant="outline" className="glass-card h-14 rounded-2xl px-6 border-white/10 hover:bg-white/5 font-black uppercase tracking-widest text-[10px]">
-            History
-          </Button>
           <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
             <Send className="w-5 h-5 mr-3" />
             File Returns
@@ -106,11 +102,10 @@ export default function GSTFiling() {
                 <h3 className="text-2xl font-black tracking-tight mb-1">Return Trajectory</h3>
                 <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Period: October 2024</p>
               </div>
-              <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20 px-5 py-2 rounded-full text-[10px] font-black tracking-widest">DUE IN 12 DAYS</Badge>
+              <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20 px-5 py-2 rounded-full text-[10px] font-black tracking-widest uppercase tracking-widest">DUE IN 12 DAYS</Badge>
             </div>
             
             <div className="space-y-8">
-              {/* GSTR-1 Section */}
               <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5 group hover:border-indigo-500/30 transition-all">
                 <div className="flex justify-between items-start mb-8">
                   <div className="flex gap-6">
@@ -147,8 +142,8 @@ export default function GSTFiling() {
                         <DialogTitle className="text-2xl font-black tracking-tighter uppercase mb-6">Sales Audit Matrix</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4">
-                        {invoices?.length === 0 ? (
-                          <div className="text-center py-10 text-slate-500">No invoices detected in this orbit.</div>
+                        {filingStats.count === 0 ? (
+                          <div className="text-center py-20 text-slate-600 font-bold uppercase tracking-widest text-xs">No invoices detected in this orbit.</div>
                         ) : invoices?.map((inv) => (
                           <div key={inv.id} className="p-5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
@@ -177,7 +172,6 @@ export default function GSTFiling() {
                 </div>
               </div>
 
-              {/* GSTR-3B Section */}
               <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5">
                 <div className="flex justify-between items-start mb-8">
                   <div className="flex gap-6">
@@ -211,8 +205,8 @@ export default function GSTFiling() {
                         <DialogTitle className="text-2xl font-black tracking-tighter uppercase mb-6">Input Tax Credit Audit</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4">
-                        {expenses?.length === 0 ? (
-                          <div className="text-center py-10 text-slate-500">No purchase nodes detected. Scan receipts to populate ITC.</div>
+                        {!expenses || expenses.length === 0 ? (
+                          <div className="text-center py-20 text-slate-600 font-bold uppercase tracking-widest text-xs">No purchase nodes detected. Scan receipts to populate ITC.</div>
                         ) : expenses?.map((exp) => (
                           <div key={exp.id} className="p-5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
