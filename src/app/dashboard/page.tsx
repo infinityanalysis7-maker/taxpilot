@@ -88,10 +88,10 @@ export default function DashboardHome() {
   }, [invoices]);
 
   const readinessSteps = [
-    { label: "Organization Details", done: !!profile?.businessName, href: "/dashboard/settings" },
-    { label: "Tax Identification", done: !!profile?.gstin, href: "/dashboard/settings" },
-    { label: "Client Portfolio", done: !!clients && clients.length > 0, href: "/dashboard/clients" },
-    { label: "Transaction Ledger", done: stats.count > 0, href: "/dashboard/invoices/new" }
+    { label: "Add Business Name", done: !!profile?.businessName, href: "/dashboard/settings" },
+    { label: "Enter GST Number", done: !!profile?.gstin, href: "/dashboard/settings" },
+    { label: "Add Your First Client", done: !!clients && clients.length > 0, href: "/dashboard/clients" },
+    { label: "Make Your First Bill", done: stats.count > 0, href: "/dashboard/invoices/new" }
   ];
 
   const readinessScore = Math.round((readinessSteps.filter(s => s.done).length / readinessSteps.length) * 100);
@@ -100,7 +100,7 @@ export default function DashboardHome() {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
         <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
-        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Syncing Business Intelligence...</p>
+        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Loading Your Business Dashboard...</p>
       </div>
     );
   }
@@ -110,21 +110,21 @@ export default function DashboardHome() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-1">
           <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase">
-            Compliance Command
+            Business Overview
           </Badge>
           <h1 className="text-4xl lg:text-5xl font-black tracking-tighter text-white">
-            Business <span className="text-indigo-500">Pulse</span>
+            Hello, <span className="text-indigo-500">{profile?.businessName || 'Business Owner'}</span>
           </h1>
-          <p className="text-slate-400 text-sm font-medium">Monitoring statutory health for {profile?.businessName || 'your organization'}.</p>
+          <p className="text-slate-400 text-sm font-medium">Here is what's happening with your tax and money today.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="bg-slate-900 border border-white/5 rounded-xl px-4 py-3 flex items-center gap-3">
             <Calendar className="w-4 h-4 text-indigo-400" />
-            <span className="font-bold uppercase text-[10px] tracking-widest text-slate-300">FY {fy}</span>
+            <span className="font-bold uppercase text-[10px] tracking-widest text-slate-300">Year {fy}</span>
           </div>
           <Link href="/dashboard/invoices/new">
             <Button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-6 h-12 font-bold transition-all shadow-lg shadow-indigo-600/20 text-xs uppercase tracking-widest">
-              Add Record
+              New Invoice
             </Button>
           </Link>
         </div>
@@ -146,13 +146,13 @@ export default function DashboardHome() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-black tracking-tighter text-white">{readinessScore}%</span>
-                  <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Health</span>
+                  <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Done</span>
                 </div>
               </div>
               <div className="flex-grow space-y-6 w-full">
                 <div>
-                  <h3 className="text-xl font-bold tracking-tight mb-1 text-white">Onboarding Checklist</h3>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Maintain 100% profile health for accurate AI advisory.</p>
+                  <h3 className="text-xl font-bold tracking-tight mb-1 text-white uppercase">Setup Checklist</h3>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Finish these steps to get perfect tax advice from our AI.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {readinessSteps.map((step, i) => (
@@ -173,119 +173,39 @@ export default function DashboardHome() {
 
         <Card className="glass-card p-8 bg-indigo-600/5 border-indigo-500/10 shadow-xl relative overflow-hidden group">
             <div className="relative z-10 space-y-6">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400">Critical Alerts</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400">Important Alerts</h3>
               <div className="space-y-4">
                 {stats.count === 0 ? (
                   <div className="flex gap-3 items-start">
                     <AlertCircle className="w-4 h-4 text-orange-400 shrink-0" />
                     <p className="text-[11px] font-medium leading-relaxed text-slate-400">
-                      No transactions detected for the current filing cycle. Start by adding your first invoice.
+                      You haven't added any sales yet. Create an invoice to see your tax numbers.
                     </p>
                   </div>
                 ) : (
                   <div className="flex gap-3 items-start">
                     <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                     <p className="text-[11px] font-medium leading-relaxed text-slate-400">
-                      {stats.count} transactions validated for FY {fy}. Review GSTR-1 draft in the filing center.
+                      Everything looks good! You have {stats.count} bills recorded for this year.
                     </p>
                   </div>
                 )}
               </div>
               <Link href="/dashboard/ai" className="block">
                 <Button className="w-full bg-indigo-600 hover:bg-indigo-50 text-white rounded-xl font-bold uppercase text-[10px] tracking-widest h-11 transition-all">
-                  Consult Advisor
+                  Ask AI A Question
                 </Button>
               </Link>
             </div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 glass-card p-8">
-          <div className="flex flex-row items-center justify-between mb-10">
-            <div>
-              <h3 className="text-lg font-bold tracking-tight mb-1 text-white">Financial Progression</h3>
-              <p className="text-slate-500 text-[9px] font-bold uppercase tracking-widest">Revenue Tracking over time</p>
-            </div>
-          </div>
-          <div className="h-[300px]">
-            {stats.chartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.chartData}>
-                  <defs>
-                    <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.2}/>
-                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
-                  <XAxis 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{fill: '#64748b', fontSize: 9, fontWeight: 'bold'}} 
-                    dy={10}
-                  />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{fill: '#64748b', fontSize: 9, fontWeight: 'bold'}}
-                    tickFormatter={(value) => `₹${value >= 1000 ? (value/1000).toFixed(0) + 'k' : value}`}
-                  />
-                  <Tooltip 
-                    contentStyle={{backgroundColor: 'rgba(2, 4, 10, 0.95)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', backdropFilter: 'blur(10px)'}}
-                    itemStyle={{fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase'}}
-                  />
-                  <Area type="monotone" dataKey="sales" stroke="#6366F1" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-3 border-2 border-dashed border-white/5 rounded-2xl">
-                <Receipt className="w-8 h-8 opacity-10" />
-                <p className="text-[10px] font-bold uppercase tracking-widest">Awaiting Transaction Data</p>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <Card className="glass-card p-6 flex flex-col">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-6 flex items-center gap-2">
-              <Activity className="w-3 h-3 text-indigo-400" />
-              Audit Log
-            </h3>
-            <div className="flex-grow space-y-4">
-              {loadingActivity ? (
-                <div className="flex justify-center py-10"><Loader2 className="w-4 h-4 animate-spin text-indigo-500" /></div>
-              ) : activities?.length === 0 ? (
-                <div className="text-center py-10 opacity-30 text-[9px] font-bold uppercase tracking-widest">Log clear</div>
-              ) : activities?.map((log) => (
-                <div key={log.id} className="flex gap-4 p-3 rounded-xl bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-colors">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-500/5 flex items-center justify-center shrink-0">
-                    <Clock className="w-3 h-3 text-indigo-400" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold uppercase text-slate-300 truncate">{log.action.replace(/_/g, ' ')}</div>
-                    <div className="text-[8px] text-slate-500 font-medium uppercase tracking-widest mt-0.5">
-                      {log.timestamp?.seconds ? new Date(log.timestamp.seconds * 1000).toLocaleTimeString() : 'Just now'}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link href="/dashboard/reports" className="mt-6">
-              <Button variant="ghost" className="w-full h-10 rounded-xl text-[9px] font-bold uppercase tracking-widest text-slate-500 hover:text-white hover:bg-white/5 transition-all">
-                View Full Audit
-              </Button>
-            </Link>
-          </Card>
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: "Gross Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
-          { label: "Tax Liability", value: `₹${stats.totalGst.toLocaleString()}`, icon: FileText, color: "sky" },
-          { label: "Active Records", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
-          { label: "Entities Managed", value: clients?.length.toString() || "0", icon: Briefcase, color: "purple" },
+          { label: "Total Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
+          { label: "Tax To Pay", value: `₹${stats.totalGst.toLocaleString()}`, icon: FileText, color: "sky" },
+          { label: "Bills Saved", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
+          { label: "Customers", value: clients?.length.toString() || "0", icon: Briefcase, color: "purple" },
         ].map((item, i) => (
           <Card key={i} className="glass-card p-6">
             <div className={`w-9 h-9 rounded-xl mb-4 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner`}>

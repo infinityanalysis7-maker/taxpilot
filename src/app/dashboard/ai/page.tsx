@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -65,26 +66,15 @@ export default function AITaxAdvisor() {
         chatHistory: messages.map(m => ({ role: m.role, content: m.content }))
       });
 
-      if (!result || !result.answer) throw new Error("Empty AI response");
+      if (!result || !result.answer) throw new Error("Empty response");
 
       setMessages(prev => [...prev, { role: 'model', content: result.answer }]);
     } catch (error: any) {
-      const isQuotaError = error.message?.toLowerCase().includes('quota') || error.message?.toLowerCase().includes('rate limit');
-      
       toast({
-        title: isQuotaError ? "AI Engine on Standby" : "AI Interface Error",
-        description: isQuotaError 
-          ? "The free-tier quota has been reached. Please wait 60 seconds."
-          : "Could not establish connection to the Advisor engine.",
+        title: "I'm a bit busy",
+        description: "Please wait a few seconds and ask again.",
         variant: "destructive"
       });
-      
-      if (isQuotaError) {
-        setMessages(prev => [...prev, { 
-          role: 'model', 
-          content: "System Warning: Engine is momentarily offline due to API rate limits. Please re-attempt in 60 seconds." 
-        }]);
-      }
     } finally {
       setLoading(false);
     }
@@ -111,8 +101,8 @@ export default function AITaxAdvisor() {
     } catch (error) {
       setSpeakingIdx(null);
       toast({
-        title: "Voice Error",
-        description: "Could not generate speech for this response.",
+        title: "Audio Error",
+        description: "Could not play the sound right now.",
         variant: "destructive"
       });
     }
@@ -140,48 +130,9 @@ export default function AITaxAdvisor() {
     stopSpeaking();
     setMessages([]);
     toast({
-      title: "Chat Cleared",
-      description: "Conversation history has been reset."
+      title: "Fresh Start",
+      description: "Chat history cleared."
     });
-  };
-
-  const saveAdvice = () => {
-    if (!user || !db || messages.length < 2) {
-      toast({
-        title: "Cannot Save",
-        description: "Please have a conversation before saving records.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    const lastModelMessage = [...messages].reverse().find(m => m.role === 'model');
-    const lastUserMessage = [...messages].reverse().find(m => m.role === 'user');
-
-    if (!lastModelMessage || !lastUserMessage) return;
-
-    const noteRef = collection(db, 'users', user.uid, 'taxNotes');
-    const noteData = {
-      question: lastUserMessage.content,
-      answer: lastModelMessage.content,
-      createdAt: serverTimestamp()
-    };
-
-    addDoc(noteRef, noteData)
-      .then(() => {
-        toast({
-          title: "Guidance Saved",
-          description: "This advice has been added to your business records."
-        });
-      })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: noteRef.path,
-          operation: 'create',
-          requestResourceData: noteData
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
   };
 
   return (
@@ -190,18 +141,14 @@ export default function AITaxAdvisor() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
             <Bot className="w-8 h-8 text-indigo-400" />
-            TaxPilot AI Advisor
+            Your Tax Assistant
           </h1>
-          <p className="text-slate-400 mt-1">Personalized expert guidance for {profile?.businessName || 'your business'}.</p>
+          <p className="text-slate-400 mt-1">Ask me anything about GST, Salaries, or Tax in plain English.</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={clearChat} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl">
+          <Button variant="outline" onClick={clearChat} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest">
             <Trash2 className="w-4 h-4 mr-2" />
-            Clear
-          </Button>
-          <Button variant="outline" onClick={saveAdvice} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl">
-            <Save className="w-4 h-4 mr-2" />
-            Save Advice
+            Reset
           </Button>
         </div>
       </div>
@@ -215,14 +162,14 @@ export default function AITaxAdvisor() {
                   <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
                   <Bot className="w-10 h-10 relative z-10" />
                 </div>
-                <h2 className="text-2xl font-black">Ask me about your tax obligations</h2>
-                <p className="text-slate-400 max-w-sm uppercase text-[10px] font-bold tracking-[0.2em]">Personalized Legal Guidance Active</p>
+                <h2 className="text-2xl font-black uppercase">How can I help you today?</h2>
+                <p className="text-slate-400 max-w-sm uppercase text-[10px] font-bold tracking-[0.2em]">Try asking one of these:</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
                   {[
-                    "Composition scheme eligibility",
-                    "Section 80C deductions",
-                    "GSTR-1 vs GSTR-3B",
-                    "Tax slabs for FY 24-25"
+                    "How to get GST back?",
+                    "Save tax on salary",
+                    "What is GSTR-1?",
+                    "Tax rates for 2025"
                   ].map((q, i) => (
                     <Badge 
                       key={i} 
@@ -272,7 +219,7 @@ export default function AITaxAdvisor() {
                   </div>
                   <div className="bg-slate-800/50 p-6 rounded-3xl border border-white/5 flex items-center gap-4">
                     <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Thinking...</span>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Writing answer...</span>
                   </div>
                 </div>
               </div>
@@ -282,7 +229,7 @@ export default function AITaxAdvisor() {
           <div className="p-8 bg-black/40 border-t border-white/5">
             <div className="relative group">
               <Textarea 
-                placeholder="Type your tax query..."
+                placeholder="Type your question here (e.g. What is GST?)"
                 className="min-h-[80px] max-h-[200px] bg-slate-950/50 border-white/10 rounded-2xl p-6 pr-20 focus-visible:ring-indigo-500 transition-all resize-none scrollbar-hide text-white"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -301,10 +248,6 @@ export default function AITaxAdvisor() {
                 <Send className="w-6 h-6" />
               </Button>
             </div>
-            <p className="text-[10px] text-slate-600 mt-4 text-center uppercase tracking-[0.3em] font-black flex items-center justify-center gap-2">
-              <Sparkles className="w-3 h-3 text-indigo-400" />
-              AI Advisor is trained on the latest Indian Tax updates.
-            </p>
           </div>
         </Card>
 
@@ -313,33 +256,13 @@ export default function AITaxAdvisor() {
             <CardContent className="p-6 space-y-4">
               <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 flex items-center gap-2">
                 <Info className="w-3 h-3" />
-                Advisor Context
+                Expertise
               </h3>
               <div className="text-[10px] space-y-4 text-slate-500 font-bold uppercase tracking-widest leading-relaxed">
-                <p>• Knowledge: Income Tax (FY 24-25)</p>
-                <p>• Knowledge: GST Rules (2024)</p>
-                <p>• Learning: Your business activity</p>
+                <p>• GST Rules (2025)</p>
+                <p>• Income Tax Plans</p>
+                <p>• Staff Benefit Laws</p>
               </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-slate-900 border-white/5 glass-card">
-            <CardContent className="p-6 space-y-3">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Quick Topics</h3>
-              {[
-                "Input Tax Credit Rules",
-                "Reverse Charge Mechanism",
-                "Late Fee Calculation",
-                "HSN Code lookup"
-              ].map((topic, i) => (
-                <div 
-                  key={i} 
-                  className="p-4 rounded-xl bg-white/[0.02] hover:bg-indigo-500/10 hover:text-indigo-400 text-[10px] font-black uppercase tracking-widest cursor-pointer transition-all border border-white/5"
-                  onClick={() => setInput(`Explain ${topic}`)}
-                >
-                  {topic}
-                </div>
-              ))}
             </CardContent>
           </Card>
         </div>

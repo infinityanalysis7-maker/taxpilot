@@ -37,14 +37,14 @@ import Link from 'next/link';
 
 const InvoiceSchema = z.object({
   invoiceNumber: z.string().min(1),
-  clientName: z.string().min(3, "Client name must be at least 3 characters"),
-  clientGstin: z.string().length(15, "GSTIN must be 15 characters").optional().or(z.literal('')),
+  clientName: z.string().min(3, "Please enter at least 3 letters for the client name"),
+  clientGstin: z.string().length(15, "GST number must be 15 characters long").optional().or(z.literal('')),
   date: z.string(),
-  amount: z.number().positive("Amount must be greater than zero"),
+  amount: z.number().positive("Enter an amount greater than zero"),
   status: z.enum(["Paid", "Overdue", "Sent", "Draft"]),
   hsnCode: z.string().optional(),
   gstRate: z.number(),
-  description: z.string().min(5, "Please provide a more detailed description")
+  description: z.string().min(5, "Tell us what you are selling in more detail")
 });
 
 export default function NewInvoice() {
@@ -71,7 +71,7 @@ export default function NewInvoice() {
     setFormData(prev => ({
       ...prev,
       date: new Date().toISOString().split('T')[0],
-      invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`
+      invoiceNumber: `BILL-${Math.floor(1000 + Math.random() * 9000)}`
     }));
   }, []);
 
@@ -82,8 +82,8 @@ export default function NewInvoice() {
   const handleAiSuggest = async () => {
     if (!formData.description) {
       toast({
-        title: "Information Missing",
-        description: "Please enter an item description first.",
+        title: "Tell Us More",
+        description: "Please type a description of your items first.",
         variant: "destructive"
       });
       return;
@@ -97,9 +97,9 @@ export default function NewInvoice() {
         hsnCode: result.hsnCode,
         gstRate: result.gstRate
       }));
-      toast({ title: "AI Matched", description: `Found HSN Code: ${result.hsnCode}` });
+      toast({ title: "AI Found It!", description: `We matched this to category: ${result.hsnCode}` });
     } catch (error) {
-      toast({ title: "AI Error", description: "Could not auto-fill. Please enter manually.", variant: "destructive" });
+      toast({ title: "AI Error", description: "Could not find code. Please type it yourself.", variant: "destructive" });
     } finally {
       setIsAiSuggesting(false);
     }
@@ -116,7 +116,7 @@ export default function NewInvoice() {
 
     if (!validation.success) {
       toast({
-        title: "Check Your Details",
+        title: "Check Details",
         description: validation.error.errors[0].message,
         variant: "destructive"
       });
@@ -137,7 +137,7 @@ export default function NewInvoice() {
     addDoc(invoicesRef, invoiceData)
       .then(() => {
         logActivity(db, user.uid, 'CREATE_INVOICE', { invoiceNumber: formData.invoiceNumber });
-        toast({ title: "Success", description: `Invoice ${formData.invoiceNumber} created.` });
+        toast({ title: "Saved!", description: `Invoice ${formData.invoiceNumber} is ready.` });
         router.push('/dashboard/invoices');
       })
       .catch(async (error) => {
@@ -160,25 +160,21 @@ export default function NewInvoice() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-4xl font-black tracking-tighter glow-text">New <span className="text-indigo-400">Invoice</span></h1>
-            <p className="text-slate-400 font-medium">Create a professional GST bill.</p>
+            <h1 className="text-4xl font-black tracking-tighter">New <span className="text-indigo-400">Bill</span></h1>
+            <p className="text-slate-400 font-medium">Create a simple GST bill for your customer.</p>
           </div>
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-black uppercase tracking-widest text-indigo-400">
-          <CheckCircle2 className="w-3 h-3" />
-          SECURE BILLING
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           <Card className="glass-card p-8 neo-3d border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8">Client Information</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8">Who are you billing?</h3>
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Client Name</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Client or Company Name</Label>
                 <Input 
-                  placeholder="Business or Person Name"
+                  placeholder="e.g. Rahul Sharma or ABC Corp"
                   className="bg-slate-950 border-white/10 rounded-xl h-14 font-medium"
                   value={formData.clientName}
                   onChange={(e) => setFormData({...formData, clientName: e.target.value})}
@@ -186,25 +182,26 @@ export default function NewInvoice() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Client GSTIN (Optional)</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Client GST Number (Optional)</Label>
                 <Input 
-                  placeholder="29AAAAA0000A1Z5"
+                  placeholder="e.g. 29AAAAA0000A1Z5"
                   className="bg-slate-950 border-white/10 rounded-xl h-14 font-mono uppercase tracking-widest"
                   value={formData.clientGstin}
                   onChange={(e) => setFormData({...formData, clientGstin: e.target.value})}
                 />
+                <p className="text-[9px] text-slate-600 font-bold uppercase">Leave blank if the customer doesn't have a GST number.</p>
               </div>
             </div>
           </Card>
 
           <Card className="glass-card p-8 neo-3d border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8">Item Details</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8">What are you selling?</h3>
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Description of Service/Goods</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Items or Service Description</Label>
                 <div className="relative">
                   <Input 
-                    placeholder="Enter what you are selling..."
+                    placeholder="e.g. Software Consulting or 5 Wooden Tables"
                     className="bg-slate-950 border-white/10 rounded-xl h-14 pr-32"
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
@@ -225,7 +222,7 @@ export default function NewInvoice() {
 
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">HSN Code</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tax Category (HSN)</Label>
                   <Input 
                     placeholder="e.g. 9983"
                     className="bg-slate-950 border-white/10 rounded-xl h-14 font-mono"
@@ -252,7 +249,7 @@ export default function NewInvoice() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Amount (Before Tax)</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Price (Without Tax)</Label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-500">₹</span>
                   <Input 
@@ -275,20 +272,20 @@ export default function NewInvoice() {
               <Calculator className="w-24 h-24" />
             </div>
             <div className="relative z-10 space-y-10">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 text-white">Summary</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 text-white text-center">Summary</h3>
               <div className="space-y-6">
                 <div className="flex justify-between items-center opacity-80 text-white">
-                  <span className="text-[10px] font-black uppercase tracking-widest">Base Value</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest">Base Price</span>
                   <span className="font-mono font-bold">₹{taxableAmount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center opacity-80 text-white">
-                  <span className="text-[10px] font-black uppercase tracking-widest">Tax Amount</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest">GST Amount</span>
                   <span className="font-mono font-bold text-sky-200">₹{gstAmount.toLocaleString()}</span>
                 </div>
                 <div className="h-px bg-white/20" />
-                <div className="space-y-2 text-white">
-                  <div className="text-[9px] font-black uppercase opacity-60 tracking-widest text-center">Total Amount</div>
-                  <div className="text-4xl font-black tracking-tighter text-center">₹{totalAmount.toLocaleString()}</div>
+                <div className="space-y-2 text-white text-center">
+                  <div className="text-[9px] font-black uppercase opacity-60 tracking-widest">Total Bill Amount</div>
+                  <div className="text-4xl font-black tracking-tighter">₹{totalAmount.toLocaleString()}</div>
                 </div>
               </div>
               <Button 
@@ -296,31 +293,8 @@ export default function NewInvoice() {
                 disabled={isSubmitting}
                 className="w-full h-16 bg-white text-indigo-600 hover:bg-indigo-50 rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl shadow-indigo-900/30"
               >
-                {isSubmitting ? <Loader2 className="animate-spin" /> : "Save Invoice"}
+                {isSubmitting ? <Loader2 className="animate-spin" /> : "Save Bill"}
               </Button>
-            </div>
-          </Card>
-
-          <Card className="glass-card p-10 rounded-[40px] border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8 flex items-center gap-3">
-              <Info className="w-4 h-4 text-sky-400" />
-              Compliance Check
-            </h3>
-            <div className="space-y-6">
-              {[
-                { label: "HSN Selection", status: formData.hsnCode ? "DONE" : "MISSING" },
-                { label: "GST Details", status: formData.clientGstin ? "ENTERED" : "B2C" }
-              ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.label}</span>
-                  <span className={`text-[9px] font-black ${item.status === 'MISSING' ? 'text-orange-400' : 'text-indigo-400'} uppercase tracking-widest`}>{item.status}</span>
-                </div>
-              ))}
-              <div className="pt-6 border-t border-white/5">
-                <p className="text-[9px] font-bold text-slate-500 leading-relaxed uppercase tracking-widest">
-                  This invoice is automatically checked for Indian GST compliance.
-                </p>
-              </div>
             </div>
           </Card>
         </div>
