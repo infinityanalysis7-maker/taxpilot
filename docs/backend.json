@@ -3,35 +3,22 @@
   "entities": {
     "UserProfile": {
       "title": "User Profile",
-      "description": "Details of the registered business or individual.",
+      "description": "Primary identity node for a registered business.",
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string", "format": "email" },
-        "displayName": { "type": "string" },
         "businessName": { "type": "string" },
         "gstin": { "type": "string" },
         "phone": { "type": "string" },
         "website": { "type": "string" },
-        "role": { "type": "string", "enum": ["Admin", "Staff", "Client"] }
+        "role": { "type": "string", "enum": ["Admin", "Staff"] }
       },
       "required": ["uid", "email"]
     },
-    "ActivityLog": {
-      "title": "Activity Log",
-      "description": "Audit trail for system actions.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "action": { "type": "string" },
-        "metadata": { "type": "object" },
-        "timestamp": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "action", "timestamp"]
-    },
     "Invoice": {
       "title": "GST Invoice",
-      "description": "A GST-compliant sales invoice.",
+      "description": "A GST-compliant ledger entry for sales.",
       "type": "object",
       "properties": {
         "invoiceNumber": { "type": "string" },
@@ -42,27 +29,58 @@
         "gstRate": { "type": "number" },
         "hsnCode": { "type": "string" },
         "status": { "type": "string", "enum": ["Paid", "Overdue", "Sent", "Draft"] },
-        "clientGstin": { "type": "string" },
-        "description": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "description": { "type": "string" }
       },
       "required": ["invoiceNumber", "clientName", "amount", "status"]
     },
     "Expense": {
-      "title": "Business Expense",
-      "description": "A purchase receipt for Input Tax Credit tracking.",
+      "title": "ITC Expense",
+      "description": "A purchase node used for Input Tax Credit reconciliation.",
       "type": "object",
       "properties": {
         "merchantName": { "type": "string" },
+        "merchantGstin": { "type": "string" },
         "date": { "type": "string", "format": "date" },
         "totalAmount": { "type": "number" },
         "gstAmount": { "type": "number" },
-        "merchantGstin": { "type": "string" },
-        "category": { "type": "string" },
-        "description": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "category": { "type": "string" }
       },
       "required": ["merchantName", "totalAmount", "date"]
+    },
+    "EWayBill": {
+      "title": "E-Way Bill",
+      "description": "Logistics metadata for goods movement.",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "transporterId": { "type": "string" },
+        "fromAddress": { "type": "string" },
+        "toAddress": { "type": "string" },
+        "status": { "type": "string" },
+        "expiryDate": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ActivityLog": {
+      "title": "Audit Trail",
+      "description": "System-wide immutable record of user actions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "metadata": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ClientNode": {
+      "title": "Client Entity",
+      "description": "A business entity managed by a CA.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "gstin": { "type": "string" },
+        "email": { "type": "string" },
+        "complianceStatus": { "type": "string", "enum": ["Healthy", "At Risk", "Critical"] }
+      }
     }
   },
   "auth": {
@@ -71,19 +89,31 @@
   "firestore": {
     "/users/{userId}": {
       "schema": "#/backend/entities/UserProfile",
-      "description": "User profile data."
+      "description": "User identity node."
     },
-    "/users/{userId}/activityLog/{logId}": {
-      "schema": "#/backend/entities/ActivityLog",
-      "description": "Audit trail for user actions."
-    },
-    "/users/{userId}/invoices/{invoiceId}": {
+    "/users/{userId}/invoices/{id}": {
       "schema": "#/backend/entities/Invoice",
-      "description": "GST invoices."
+      "description": "Sales ledger."
     },
-    "/users/{userId}/expenses/{expenseId}": {
+    "/users/{userId}/expenses/{id}": {
       "schema": "#/backend/entities/Expense",
-      "description": "Purchase receipts for ITC."
+      "description": "Purchase/ITC ledger."
+    },
+    "/users/{userId}/ewaybills/{id}": {
+      "schema": "#/backend/entities/EWayBill",
+      "description": "Logistics nodes."
+    },
+    "/users/{userId}/clients/{id}": {
+      "schema": "#/backend/entities/ClientNode",
+      "description": "Managed business entities."
+    },
+    "/users/{userId}/activityLog/{id}": {
+      "schema": "#/backend/entities/ActivityLog",
+      "description": "Security audit trail."
+    },
+    "/users/{userId}/events/{id}": {
+      "schema": { "type": "object" },
+      "description": "Compliance calendar nodes."
     }
   }
 }

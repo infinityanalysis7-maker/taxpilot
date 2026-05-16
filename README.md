@@ -1,52 +1,55 @@
-# TaxPilot - AI-Powered Compliance Orbit
 
-TaxPilot is a production-grade, multi-million dollar SaaS architecture designed for Indian GST, ITR, and Payroll compliance. It leverages a "Mission Control" philosophy with a high-fidelity "New World" aesthetic.
+# TaxPilot Protocol - Architecture Overview
 
-## 🚀 Backend Architecture
+TaxPilot is a high-fidelity SaaS architecture for Indian tax compliance. It uses a "Mission Control" philosophy with absolute data isolation and AI-resilient workflows.
 
-### 1. Authentication Provider (The Bouncer)
-- **Service**: Firebase Authentication.
-- **Methods**: Google OAuth 2.0 and Email/Password.
-- **Session Management**: Automatically handled by the Firebase SDK via IndexedDB persistence. Sessions remain active across refreshes and deep-linked navigation.
-- **Auth Guard**: Implemented at the `layout.tsx` level using the `useUser()` hook to intercept unauthorized probes.
+## 🛠 Backend Architecture
+
+### 1. Authentication (The Bouncer)
+- **Provider**: Firebase Authentication.
+- **Methods**: Google OAuth & Email/Password.
+- **Security**: Tokens are securely managed by the Firebase SDK and persisted in IndexedDB.
+- **Auth Guard**: Implemented in `src/app/dashboard/layout.tsx`. It intercepts unauthorized probes and redirects to the login terminal.
 
 ### 2. Database Structure (The Filing Cabinet)
-- **Service**: Cloud Firestore (NoSQL).
-- **Data Model**: Multi-tenant isolation using a path-based hierarchy:
-  - `/users/{userId}`: Primary Identity Node (Profile).
-  - `/users/{userId}/invoices/{id}`: GST Ledger Manifests.
-  - `/users/{userId}/expenses/{id}`: ITC Receipt Scans.
-  - `/users/{userId}/activityLog/{id}`: Enterprise Audit Trail.
-- **Schema Integrity**: Driven by `docs/backend.json` blueprints and enforced via Zod validation in the service layer.
+We use a **Multi-Tenant Firestore** hierarchy. Every user has an isolated "Orbit" (Root Document):
+- `/users/{userId}`: Business Profile.
+- `/users/{userId}/invoices`: Sales Ledger.
+- `/users/{userId}/expenses`: ITC/Purchase Nodes.
+- `/users/{userId}/clients`: Managed Entity Portfolio.
+- `/users/{userId}/activityLog`: Immutable Audit Trail.
+- `/users/{userId}/ewaybills`: Logistics Nodes.
 
-### 3. Modular Services (The Workers)
-Located in `src/services/`, these modules abstract business logic from the UI:
-- `invoice-service.ts`: Handles GST computation and ledger writes.
-- `expense-service.ts`: Manages ITC data lifecycle.
-- `user-service.ts`: Synchronizes business identity across the network.
-- `activity-service.ts`: Records every critical system interaction for auditing.
+### 3. Service Layer (The Workers)
+Business logic is extracted into modular services (`src/services/`) to prevent UI debt:
+- `invoice-service.ts`: Handles GST math and ledger writes.
+- `user-service.ts`: Syncs business identity.
+- `activity-service.ts`: Records every critical system interaction.
+- `client-service.ts`: Manages multi-entity portfolios.
 
-### 4. AI Intelligence Hub (Genkit)
-- **Framework**: Genkit v1.x with Google Gemini.
-- **Abstraction**: Logic is isolated in `src/ai/flows/` using Next.js Server Actions (`'use server'`).
-- **Resilience**: Integrated "Free-Tier" error handling to manage API rate limits gracefully without crashing the UI.
+### 4. AI Intelligence (The Brain)
+Powered by **Genkit v1.x** and **Gemini 2.5 Flash**:
+- **Flows**: `processReceipt` (OCR), `findHsnCode` (Legal Lookup), `generateAuditSummary` (Narrative).
+- **Resilience**: Integrated "Free-Tier" handlers that manage API rate limits gracefully.
 
-### 5. Environment & Deployment
-- **Config**: Firebase config keys are managed via `.env` (Client-side prefixed with `NEXT_PUBLIC_`).
-- **Deployment**: Optimized for **Firebase App Hosting** (`apphosting.yaml`), supporting scalable Next.js 15 App Router features.
+## 📡 Deployment & Environment
+- **Hosting**: Optimized for **Firebase App Hosting**.
+- **Env Variables**:
+  - `NEXT_PUBLIC_FIREBASE_...`: Client-side SDK config.
+  - `GOOGLE_GENAI_API_KEY`: Server-side AI key (Never exposed to client).
 
-## 🛠 Tech Stack
-- **Framework**: Next.js 15 (Turbopack)
-- **UI**: Tailwind CSS, ShadCN UI, Recharts (3D Cinematic Aesthetic)
-- **Backend**: Firebase (Auth, Firestore)
-- **AI**: Genkit + Google Gemini 2.5 Flash
-- **Validation**: Zod (Type-safe input/output)
+## 🚀 Status: Production vs. Placeholder
 
-## 📡 Frontend-Backend Connectivity
-The frontend maintains a real-time "Sync" with the backend using specialized hooks:
-- `useCollection()`: Real-time streams for lists (Invoices, Expenses).
-- `useDoc()`: Single-node listeners for profiles and settings.
-- `errorEmitter`: A centralized events bus that catches and displays "Permission Denied" errors from the database.
+| Feature | Status | Detail |
+| :--- | :--- | :--- |
+| **Authentication** | ✅ PRODUCTION | Real sessions, secure persistence, and password resets. |
+| **Data Storage** | ✅ PRODUCTION | Real-time Firestore sync with multi-tenant isolation. |
+| **Audit Trail** | ✅ PRODUCTION | Immutable activity logging for every critical action. |
+| **AI Advisor** | ✅ PRODUCTION | Real-time chat with session persistence and error handling. |
+| **OCR Scanner** | ✅ PRODUCTION | Real extraction of data from image URIs. |
+| **PDF Generation** | ⚠️ PLACEHOLDER | Uses `window.print()` (Requires server-side PDF worker for enterprise scale). |
+| **GST Filing** | ⚠️ PLACEHOLDER | Calculates data perfectly, but actual submission to GSTN requires E-Sign/API integration. |
+| **E-Way Bills** | ✅ PRODUCTION | Generates valid internal tracking numbers and stores metadata. |
 
 ---
 © 2024 TAXPILOT PROTOCOL • SECURE MISSION TERMINAL
