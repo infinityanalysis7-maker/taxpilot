@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Bot, User, Loader2, Save, Trash2, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -8,6 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { aiTaxAdvisorConversation } from '@/ai/flows/ai-tax-advisor-conversation';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 type Message = {
   role: 'user' | 'model';
@@ -20,6 +25,9 @@ export default function AITaxAdvisor() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  
+  const { user } = useUser();
+  const db = useFirestore();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -62,10 +70,42 @@ export default function AITaxAdvisor() {
   };
 
   const saveAdvice = () => {
-    toast({
-      title: "Advice Saved",
-      description: "This conversation has been saved to your tax notes."
-    });
+    if (!user || !db || messages.length < 2) {
+      toast({
+        title: "Cannot Save",
+        description: "Please have a conversation before saving notes.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const lastModelMessage = [...messages].reverse().find(m => m.role === 'model');
+    const lastUserMessage = [...messages].reverse().find(m => m.role === 'user');
+
+    if (!lastModelMessage || !lastUserMessage) return;
+
+    const noteRef = collection(db, 'users', user.uid, 'taxNotes');
+    const noteData = {
+      question: lastUserMessage.content,
+      answer: lastModelMessage.content,
+      createdAt: serverTimestamp()
+    };
+
+    addDoc(noteRef, noteData)
+      .then(() => {
+        toast({
+          title: "Advice Saved",
+          description: "This advice has been added to your tax notes."
+        });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: noteRef.path,
+          operation: 'create',
+          requestResourceData: noteData
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   return (
@@ -86,7 +126,7 @@ export default function AITaxAdvisor() {
           </Button>
           <Button variant="outline" onClick={saveAdvice} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl">
             <Save className="w-4 h-4 mr-2" />
-            Save Notes
+            Save Advice
           </Button>
         </div>
       </div>
@@ -128,7 +168,7 @@ export default function AITaxAdvisor() {
                   <div className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-white shadow-lg ${msg.role === 'user' ? 'bg-indigo-500 shadow-indigo-500/20' : 'bg-slate-800 border border-white/10'}`}>
                     {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5 text-indigo-400" />}
                   </div>
-                  <div className={`p-5 rounded-3xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-indigo-500 text-white shadow-xl shadow-indigo-500/10' : 'bg-slate-800/50 text-slate-200 border border-white/5'}`}>
+                  <div className={`p-5 rounded-3xl text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'bg-indigo-500 text-white shadow-xl shadow-indigo-500/10' : 'bg-slate-800/50 text-slate-200 border border-white/5'}`}>
                     {msg.content}
                   </div>
                 </div>

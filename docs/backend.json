@@ -1,0 +1,62 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Details of the registered business or individual.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "businessName": { "type": "string" },
+        "gstin": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Invoice": {
+      "title": "GST Invoice",
+      "description": "A GST-compliant sales invoice.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "clientName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "amount": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Overdue", "Sent", "Draft"] },
+        "clientGstin": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "clientName", "amount", "status"]
+    },
+    "TaxNote": {
+      "title": "Tax Note",
+      "description": "A saved AI-generated tax advice segment.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "#/entities/UserProfile",
+      "description": "User profile data."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": "#/entities/Invoice",
+      "description": "Collection of GST invoices for a specific user."
+    },
+    "/users/{userId}/taxNotes/{noteId}": {
+      "schema": "#/entities/TaxNote",
+      "description": "Collection of saved AI tax guidance for a specific user."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -10,7 +11,7 @@ import {
   MoreVertical,
   Filter,
   ArrowUpRight,
-  ExternalLink
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,8 +23,24 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { useFirestore, useUser, useCollection } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 
 export default function InvoicesList() {
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const invoicesQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'invoices'),
+      orderBy('createdAt', 'desc')
+    );
+  }, [db, user]);
+
+  const { data: invoices, loading } = useCollection(invoicesQuery);
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -68,33 +85,53 @@ export default function InvoicesList() {
                   <th className="px-6 py-4">Invoice Details</th>
                   <th className="px-6 py-4">Client</th>
                   <th className="px-6 py-4">Amount</th>
-                  <th className="px-6 py-4">GST (Total)</th>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-sm">
-                {[
-                  { id: "INV-2024-001", client: "Zest Marketing", date: "Oct 24, 2024", amount: "₹12,400", gst: "₹2,232", status: "Paid", color: "emerald" },
-                  { id: "INV-2024-002", client: "Peak Software Solutions", date: "Oct 22, 2024", amount: "₹85,000", gst: "₹15,300", status: "Overdue", color: "rose" },
-                  { id: "INV-2024-003", client: "Urban Logistics", date: "Oct 20, 2024", amount: "₹42,120", gst: "₹7,581", status: "Sent", color: "sky" },
-                  { id: "INV-2024-004", client: "Cloud Nine Co", date: "Oct 18, 2024", amount: "₹7,200", gst: "₹1,296", status: "Draft", color: "slate" },
-                ].map((inv, i) => (
-                  <tr key={i} className="group hover:bg-white/[0.02] transition-colors">
+                {loading && (
+                  <tr>
+                    <td colSpan={5} className="py-20 text-center">
+                      <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto mb-4" />
+                      <p className="text-slate-500">Loading your invoices...</p>
+                    </td>
+                  </tr>
+                )}
+                
+                {!loading && invoices?.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-20 text-center">
+                      <p className="text-slate-400 mb-4">No invoices found. Create your first one!</p>
+                      <Link href="/dashboard/invoices/new">
+                        <Button variant="secondary" className="rounded-xl">Create Invoice</Button>
+                      </Link>
+                    </td>
+                  </tr>
+                )}
+
+                {invoices?.map((inv, i) => (
+                  <tr key={inv.id} className="group hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-6">
-                      <div className="font-bold text-white mb-1">{inv.id}</div>
-                      <div className="text-xs text-slate-500">{inv.date}</div>
+                      <div className="font-bold text-white mb-1">{inv.invoiceNumber}</div>
+                      <div className="text-xs text-slate-500">{new Date(inv.createdAt?.seconds * 1000).toLocaleDateString()}</div>
                     </td>
                     <td className="px-6 py-6">
-                      <div className="font-medium text-slate-200">{inv.client}</div>
-                      <div className="text-[10px] font-mono text-slate-500">GSTIN: 29AXXXXX0001Z5</div>
+                      <div className="font-medium text-slate-200">{inv.clientName}</div>
+                      <div className="text-[10px] font-mono text-slate-500">GSTIN: {inv.clientGstin || 'Unregistered'}</div>
                     </td>
                     <td className="px-6 py-6">
-                      <div className="font-mono font-bold text-white">{inv.amount}</div>
+                      <div className="font-mono font-bold text-white">₹{inv.amount?.toLocaleString()}</div>
                     </td>
-                    <td className="px-6 py-6 text-slate-400 font-mono">{inv.gst}</td>
                     <td className="px-6 py-6">
-                      <Badge variant="outline" className={`border-${inv.color}-500/30 text-${inv.color}-400 bg-${inv.color}-500/10 rounded-full font-bold px-3`}>
+                      <Badge 
+                        variant="outline" 
+                        className={`rounded-full font-bold px-3 ${
+                          inv.status === 'Paid' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10' :
+                          inv.status === 'Overdue' ? 'border-rose-500/30 text-rose-400 bg-rose-500/10' :
+                          'border-sky-500/30 text-sky-400 bg-sky-500/10'
+                        }`}
+                      >
                         {inv.status}
                       </Badge>
                     </td>
@@ -103,9 +140,6 @@ export default function InvoicesList() {
                         <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10">
                           <Download className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10">
-                          <Share2 className="w-4 h-4" />
-                        </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-white">
@@ -113,9 +147,7 @@ export default function InvoicesList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="bg-slate-900 border-white/10 text-white">
-                            <DropdownMenuItem className="focus:bg-indigo-500/20 cursor-pointer">Edit Invoice</DropdownMenuItem>
-                            <DropdownMenuItem className="focus:bg-indigo-500/20 cursor-pointer">Duplicate</DropdownMenuItem>
-                            <DropdownMenuItem className="focus:bg-indigo-500/20 cursor-pointer">Mark as Paid</DropdownMenuItem>
+                            <DropdownMenuItem className="focus:bg-indigo-500/20 cursor-pointer">Edit</DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 cursor-pointer">Delete</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -127,13 +159,11 @@ export default function InvoicesList() {
             </table>
           </div>
           
-          <div className="p-6 border-t border-white/5 flex items-center justify-between">
-            <div className="text-sm text-slate-500">Showing 4 of 24 invoices</div>
-            <div className="flex gap-2">
-              <Button disabled variant="outline" className="bg-slate-900 border-white/5 rounded-xl h-9">Previous</Button>
-              <Button variant="outline" className="bg-slate-900 border-white/5 rounded-xl h-9">Next</Button>
+          {!loading && invoices && invoices.length > 0 && (
+            <div className="p-6 border-t border-white/5 flex items-center justify-between">
+              <div className="text-sm text-slate-500">Showing {invoices.length} invoices</div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     </div>
