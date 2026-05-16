@@ -15,6 +15,9 @@ Follow these 3 steps to save your code on the internet:
 ### 3. Run these commands in your terminal
 Open the terminal at the bottom of this window and paste these lines one by one (replace the link in step 3 with yours):
 
+**How to open the terminal:** 
+Look at the bottom of your screen. Click the tab that says **"Terminal"**. If you don't see it, look for a small `>_` icon at the very bottom edge of the editor.
+
 ```bash
 # Step A: Prepare the code
 git init
