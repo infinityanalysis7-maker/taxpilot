@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useMemo, useState } from 'react';
@@ -93,9 +94,12 @@ export default function ReportsAnalytics() {
 
   const handleExportJSON = () => {
     if (!invoices?.length) return;
+    const now = new Date();
+    const period = (now.getMonth() + 1).toString().padStart(2, '0') + now.getFullYear().toString();
+    
     const gstr1Data = {
       gstin: "29AAAAA0000A1Z5",
-      fp: "102024",
+      fp: period,
       gt: stats.totalSales,
       cur_gt: stats.totalSales,
       b2b: invoices.filter(i => i.clientGstin).map(i => ({
@@ -147,11 +151,13 @@ export default function ReportsAnalytics() {
         }))
       });
       
+      const currentPeriod = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+
       // Store in session storage for the report page
       sessionStorage.setItem('lastAuditData', JSON.stringify({
         ...result,
         stats,
-        period: "October 2024",
+        period: currentPeriod,
         generatedAt: new Date().toLocaleString()
       }));
 
@@ -170,7 +176,7 @@ export default function ReportsAnalytics() {
           <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
           <Loader2 className="w-12 h-12 text-indigo-400 animate-spin relative z-10" />
         </div>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 animate-pulse">Syncing Galaxy Data...</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 animate-pulse">Syncing Transaction Data...</p>
       </div>
     );
   }
@@ -183,7 +189,7 @@ export default function ReportsAnalytics() {
             Intelligence Hub
           </Badge>
           <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">Analytics & <span className="text-indigo-500">Insights</span></h1>
-          <p className="text-slate-400 text-lg">Deep dive into your business growth and tax patterns.</p>
+          <p className="text-slate-400 text-lg">Detailed breakdown of your business growth and tax patterns.</p>
         </div>
         <div className="flex gap-4">
           <Button variant="outline" className="glass-card h-14 rounded-2xl px-6 border-white/10 hover:bg-white/5 font-black uppercase tracking-widest text-xs">
@@ -210,19 +216,28 @@ export default function ReportsAnalytics() {
             </div>
           </div>
           <div className="h-[400px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.salesByMonth}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 'bold'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 'bold'}} />
-                <Tooltip 
-                  contentStyle={{backgroundColor: 'rgba(2, 4, 10, 0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '20px', backdropFilter: 'blur(20px)'}}
-                  itemStyle={{fontSize: '10px', fontWeight: '900', textTransform: 'uppercase'}}
-                />
-                <Bar dataKey="sales" name="Taxable Sales" fill="#6366F1" radius={[8, 8, 0, 0]} />
-                <Bar dataKey="tax" name="GST Liability" fill="#38BDF8" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {stats.salesByMonth.length === 0 ? (
+               <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-4">
+                 <div className="w-16 h-16 rounded-full bg-white/[0.02] flex items-center justify-center">
+                   <BarChart3 className="w-8 h-8 opacity-20" />
+                 </div>
+                 <p className="text-[10px] font-black uppercase tracking-widest">No monthly trends available yet.</p>
+               </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.salesByMonth}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 'bold'}} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 'bold'}} />
+                  <Tooltip 
+                    contentStyle={{backgroundColor: 'rgba(2, 4, 10, 0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '20px', backdropFilter: 'blur(20px)'}}
+                    itemStyle={{fontSize: '10px', fontWeight: '900', textTransform: 'uppercase'}}
+                  />
+                  <Bar dataKey="sales" name="Taxable Sales" fill="#6366F1" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="tax" name="GST Liability" fill="#38BDF8" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </Card>
 
@@ -232,18 +247,18 @@ export default function ReportsAnalytics() {
               <ShieldCheck className="w-24 h-24" />
             </div>
             <div className="relative z-10 space-y-8">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Export Center</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 text-white">Export Center</h3>
               <div className="space-y-4">
                 <Button 
                   onClick={generateAudit} 
                   disabled={isGenerating || !invoices?.length}
-                  className="w-full h-14 bg-white text-indigo-600 hover:bg-indigo-50 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-indigo-700/30"
+                  className="w-full h-14 bg-white text-indigo-600 hover:bg-indigo-50 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-indigo-700/30 transition-all"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <FileText className="w-4 h-4 mr-2" />}
                   Generate AI Audit
                 </Button>
                 <p className="text-[9px] font-bold text-indigo-100 uppercase tracking-widest leading-relaxed text-center">
-                  Compiles data-driven compliance report with CA-grade narratives.
+                  Compiles a detailed, professional compliance report for the current period.
                 </p>
               </div>
             </div>
@@ -255,24 +270,30 @@ export default function ReportsAnalytics() {
               Entity Share
             </h3>
             <div className="h-[250px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={stats.clientShare}
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={8}
-                    dataKey="value"
-                  >
-                    {stats.clientShare.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{backgroundColor: 'rgba(2, 4, 10, 0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '20px', backdropFilter: 'blur(20px)'}}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              {stats.clientShare.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-slate-600">
+                   <p className="text-[9px] font-bold uppercase tracking-widest">Awaiting Client Data</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={stats.clientShare}
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={8}
+                      dataKey="value"
+                    >
+                      {stats.clientShare.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      contentStyle={{backgroundColor: 'rgba(2, 4, 10, 0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '20px', backdropFilter: 'blur(20px)'}}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
             </div>
             <div className="mt-6 space-y-3">
               {stats.clientShare.map((c, i) => (
@@ -294,7 +315,7 @@ export default function ReportsAnalytics() {
           { label: "Top Entity", value: stats.clientShare[0]?.name || "None", icon: Users, color: "indigo" },
           { label: "Avg Invoice", value: `₹${(invoices?.length ? (stats.totalSales / invoices.length).toFixed(0) : 0).toLocaleString()}`, icon: Briefcase, color: "sky" },
           { label: "Cycle Status", value: "Optimal", icon: ShieldCheck, color: "emerald" },
-          { label: "Active Nodes", value: invoices?.length.toString() || "0", icon: BarChart3, color: "purple" },
+          { label: "Active Records", value: invoices?.length.toString() || "0", icon: BarChart3, color: "purple" },
         ].map((item, i) => (
           <Card key={i} className="glass-card p-8 neo-3d border-white/[0.05]">
             <div className={`w-12 h-12 rounded-2xl mb-6 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner`}>

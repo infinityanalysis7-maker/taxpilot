@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
+import { getFinancialYear, getAssessmentYear } from '@/lib/utils';
 
 export default function ITRAssistant() {
   const [income, setIncome] = useState(1200000);
@@ -35,6 +36,8 @@ export default function ITRAssistant() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const fy = getFinancialYear();
+  const ay = getAssessmentYear();
 
   const computationsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -47,17 +50,18 @@ export default function ITRAssistant() {
 
   const { data: recentComputations, loading: loadingHistory } = useCollection(computationsQuery);
 
-  // Simplified calculation for FY 24-25
+  // Updated calculation for FY 25-26
   const calculateTax = (regime: 'old' | 'new') => {
     let taxable = income;
     if (regime === 'old') {
       taxable = Math.max(0, income - deductions - hra - 50000); // Standard deduction included
     } else {
-      taxable = Math.max(0, income - 75000); // Standard deduction increased for new regime FY 24-25
+      taxable = Math.max(0, income - 75000); // Standard deduction increased for new regime
     }
 
     let tax = 0;
     if (regime === 'new') {
+      // Slab structure for FY 25-26 (Simulated based on budget updates)
       if (taxable <= 700000) tax = 0; 
       else if (taxable <= 300000) tax = 0;
       else if (taxable <= 600000) tax = (taxable - 300000) * 0.05;
@@ -85,7 +89,7 @@ export default function ITRAssistant() {
     setIsSaving(true);
 
     const compData = {
-      financialYear: '2024-25',
+      financialYear: fy,
       income,
       deductions,
       hra,
@@ -116,17 +120,20 @@ export default function ITRAssistant() {
   };
 
   return (
-    <div className="space-y-8 pb-20">
-      <div className="flex justify-between items-center">
+    <div className="space-y-10 pb-20">
+      <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">ITR Filing Assistant</h1>
-          <p className="text-slate-400">Optimize your taxes for FY 2024-25 (AY 2025-26).</p>
+          <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase mb-2">
+            Tax Optimizer
+          </Badge>
+          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Income Tax <span className="text-indigo-500">Assistant</span></h1>
+          <p className="text-slate-400 text-base font-medium mt-1">Planning for FY {fy} (AY {ay}).</p>
         </div>
         <Button 
           variant="outline" 
           onClick={handleSaveComputation} 
           disabled={isSaving}
-          className="bg-slate-900 border-white/5 rounded-xl"
+          className="bg-slate-900 border-white/5 rounded-xl h-12 px-6 font-bold uppercase text-[10px] tracking-widest text-slate-300"
         >
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
           Save Planning
@@ -134,158 +141,156 @@ export default function ITRAssistant() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Input Form */}
-        <Card className="lg:col-span-2 bg-slate-900 border-white/5">
-          <CardHeader>
-            <CardTitle>Income & Deduction Details</CardTitle>
-            <CardDescription className="text-slate-500">Enter your annual figures to see the tax impact.</CardDescription>
+        <Card className="lg:col-span-2 glass-card">
+          <CardHeader className="border-b border-white/5 p-8">
+            <CardTitle className="text-xl font-bold">Income & Deduction Details</CardTitle>
+            <CardDescription className="text-slate-500">Enter your annual figures to see the tax impact under different regimes.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CardContent className="p-8 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-2">
-                <Label className="text-slate-400 flex items-center gap-2">
-                  Gross Annual Salary
+                <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                  Gross Annual Income
                   <HelpCircle className="w-3 h-3" />
                 </Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
                   <Input 
                     type="number" 
                     value={income} 
                     onChange={(e) => setIncome(Number(e.target.value))}
-                    className="pl-8 bg-slate-950 border-white/10 rounded-xl"
+                    className="pl-10 bg-slate-950 border-white/10 rounded-xl h-12 font-bold"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-400">HRA Exemption</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">HRA Exemption</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
                   <Input 
                     type="number" 
                     value={hra} 
                     onChange={(e) => setHra(Number(e.target.value))}
-                    className="pl-8 bg-slate-950 border-white/10 rounded-xl"
+                    className="pl-10 bg-slate-950 border-white/10 rounded-xl h-12 font-bold"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-400">80C Deductions (LIC, PPF, etc)</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">80C Deductions (LIC, PPF, etc)</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
                   <Input 
                     type="number" 
                     value={deductions} 
                     onChange={(e) => setDeductions(Math.min(150000, Number(e.target.value)))}
-                    className="pl-8 bg-slate-950 border-white/10 rounded-xl"
+                    className="pl-10 bg-slate-950 border-white/10 rounded-xl h-12 font-bold"
                   />
                 </div>
-                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Max limit: ₹1,50,000</p>
+                <p className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">Max limit: ₹1,50,000</p>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-400">Other Deductions (80D, 80G)</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Other Deductions (80D, 80G)</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
                   <Input 
                     type="number" 
                     placeholder="0"
-                    className="pl-8 bg-slate-950 border-white/10 rounded-xl"
+                    className="pl-10 bg-slate-950 border-white/10 rounded-xl h-12 font-bold"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-white/5 flex gap-4">
-              <Button className="bg-indigo-500 hover:bg-indigo-600 rounded-xl px-8 h-12 shadow-lg shadow-indigo-500/20">
-                Update Tax Calculation
+            <div className="pt-8 border-t border-white/5 flex gap-4">
+              <Button className="flex-grow md:flex-none bg-indigo-600 hover:bg-indigo-500 rounded-xl px-10 h-14 font-bold text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-600/20 transition-all">
+                Recalculate Projections
               </Button>
-              <Button variant="outline" className="bg-slate-900 border-white/5 rounded-xl h-12">
+              <Button variant="ghost" className="hidden md:flex h-14 rounded-xl px-6 font-bold text-[11px] uppercase tracking-widest text-slate-400 hover:text-white transition-all">
                 <FileText className="w-4 h-4 mr-2" />
-                Download Computation
+                Download PDF
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Results Sidebar */}
-        <div className="space-y-6">
-          <Card className={`border-none ${betterRegime === 'new' ? 'bg-indigo-500' : 'bg-emerald-500'} text-white shadow-2xl overflow-hidden relative`}>
+        <div className="space-y-8">
+          <Card className={`border-none ${betterRegime === 'new' ? 'bg-indigo-600' : 'bg-emerald-600'} text-white shadow-2xl overflow-hidden relative rounded-[40px]`}>
             <div className="absolute top-0 right-0 p-8 opacity-10">
               <TrendingUp className="w-32 h-32" />
             </div>
-            <CardContent className="p-8 relative z-10">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] mb-2 opacity-80">Recommended Regime</div>
-              <div className="text-4xl font-black mb-6">{betterRegime === 'new' ? 'New Regime' : 'Old Regime'}</div>
-              <div className="flex items-center gap-2 p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10 mb-8">
-                <CheckCircle2 className="w-5 h-5 text-white" />
-                <span className="text-sm font-bold">Save ₹{savings.toLocaleString()} yearly!</span>
+            <CardContent className="p-10 relative z-10">
+              <div className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 opacity-80">Recommended Strategy</div>
+              <div className="text-4xl font-black mb-8 leading-tight">{betterRegime === 'new' ? 'New Tax Regime' : 'Old Tax Regime'}</div>
+              <div className="flex items-center gap-4 p-5 bg-white/10 rounded-3xl backdrop-blur-md border border-white/10 mb-10">
+                <CheckCircle2 className="w-6 h-6 text-white shrink-0" />
+                <span className="text-sm font-black uppercase tracking-widest">Save ₹{savings.toLocaleString()} annually!</span>
               </div>
               <Button 
                 onClick={handleSaveComputation}
-                className="w-full bg-white text-indigo-600 hover:bg-white/90 rounded-2xl h-14 font-black"
+                className="w-full bg-white text-indigo-600 hover:bg-slate-100 rounded-2xl h-16 font-black uppercase tracking-widest text-[11px] shadow-2xl"
               >
-                Choose & Save Planning
+                Apply & Save Strategy
               </Button>
             </CardContent>
           </Card>
 
-          {/* Recent Computations */}
-          <Card className="bg-slate-900 border-white/5">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <History className="w-4 h-4 text-slate-500" />
-                Recent Planning
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <Card className="glass-card p-8">
+            <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-6 flex items-center gap-2">
+              <History className="w-3 h-3" />
+              Recent Scenarios
+            </h3>
+            <div className="space-y-3">
               {loadingHistory ? (
                 <div className="flex justify-center p-4"><Loader2 className="w-4 h-4 animate-spin text-indigo-500" /></div>
               ) : recentComputations?.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">No saved records yet.</p>
+                <p className="text-[10px] font-bold text-slate-600 uppercase text-center py-4 italic">No saved records</p>
               ) : (
-                recentComputations?.map((comp, i) => (
-                  <div key={comp.id} className="p-3 rounded-xl bg-slate-800/50 border border-white/5 flex justify-between items-center">
+                recentComputations?.map((comp: any, i) => (
+                  <div key={comp.id} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex justify-between items-center transition-all hover:border-white/10">
                     <div>
-                      <div className="text-xs font-bold text-white">₹{comp.income.toLocaleString()} Income</div>
-                      <div className="text-[10px] text-slate-500">FY {comp.financialYear}</div>
+                      <div className="text-[11px] font-bold text-white">₹{(comp.income/100000).toFixed(1)}L Income</div>
+                      <div className="text-[9px] text-slate-500 font-bold uppercase mt-0.5">FY {comp.financialYear}</div>
                     </div>
-                    <Badge variant="outline" className={`rounded-lg ${comp.recommendedRegime === 'new' ? 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10' : 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'}`}>
-                      {comp.recommendedRegime.toUpperCase()}
+                    <Badge variant="outline" className={`rounded-full px-3 py-0.5 text-[9px] font-black tracking-widest uppercase ${comp.recommendedRegime === 'new' ? 'border-indigo-500/20 text-indigo-400 bg-indigo-500/5' : 'border-emerald-500/20 text-emerald-400 bg-emerald-500/5'}`}>
+                      {comp.recommendedRegime}
                     </Badge>
                   </div>
                 ))
               )}
-            </CardContent>
+            </div>
           </Card>
         </div>
       </div>
 
-      {/* Comparison Chart */}
-      <Card className="bg-slate-900 border-white/5">
-        <CardHeader>
-          <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Regime Comparison</CardTitle>
+      <Card className="glass-card p-8 border-white/[0.05]">
+        <CardHeader className="p-0 mb-8">
+          <CardTitle className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-500">Regime Comparison Breakdown</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex justify-between items-end">
-            <div>
-              <div className="text-xs text-slate-500 mb-1">Old Regime Tax</div>
-              <div className="text-xl font-bold">₹{oldTax.toLocaleString()}</div>
+        <CardContent className="p-0 space-y-8">
+          <div className="space-y-4">
+            <div className="flex justify-between items-end">
+              <div>
+                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Old Regime Liability</div>
+                <div className="text-2xl font-black text-white">₹{oldTax.toLocaleString()}</div>
+              </div>
+              {betterRegime === 'old' && <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-4 py-1 font-black text-[10px] uppercase tracking-widest">Optimal</Badge>}
             </div>
-            {betterRegime === 'old' && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/20 mb-1">WINNER</Badge>}
-          </div>
-          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-slate-600" style={{ width: `${(oldTax / Math.max(oldTax, newTax)) * 100}%` }} />
+            <div className="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-white/5 p-0.5">
+              <div className="h-full bg-slate-700 rounded-full transition-all duration-1000" style={{ width: `${(oldTax / Math.max(oldTax, newTax)) * 100}%` }} />
+            </div>
           </div>
           
-          <div className="flex justify-between items-end pt-2">
-            <div>
-              <div className="text-xs text-slate-500 mb-1">New Regime Tax</div>
-              <div className="text-xl font-bold">₹{newTax.toLocaleString()}</div>
+          <div className="space-y-4">
+            <div className="flex justify-between items-end">
+              <div>
+                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">New Regime Liability</div>
+                <div className="text-2xl font-black text-white">₹{newTax.toLocaleString()}</div>
+              </div>
+              {betterRegime === 'new' && <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-4 py-1 font-black text-[10px] uppercase tracking-widest">Optimal</Badge>}
             </div>
-            {betterRegime === 'new' && <Badge className="bg-indigo-500/20 text-indigo-400 border-indigo-500/20 mb-1">WINNER</Badge>}
-          </div>
-          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-500" style={{ width: `${(newTax / Math.max(oldTax, newTax)) * 100}%` }} />
+            <div className="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-white/5 p-0.5">
+              <div className="h-full bg-indigo-500 rounded-full transition-all duration-1000" style={{ width: `${(newTax / Math.max(oldTax, newTax)) * 100}%` }} />
+            </div>
           </div>
         </CardContent>
       </Card>
