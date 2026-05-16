@@ -29,17 +29,18 @@ export default function SignupPage() {
     setLoading(true);
 
     try {
+      // 1. Create Authentication Account
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Update Firebase Auth profile
+      // 2. Update Firebase Auth Profile (Metadata)
       await updateProfile(user, { displayName: businessName });
 
-      // Initialize User Profile in Firestore
+      // 3. Initialize User Profile in Firestore
       await updateUserProfile(db, user.uid, {
         businessName,
         email,
-        gstin: '', // Initialized as empty
+        gstin: '', // Initialized as empty for completion later
       });
 
       toast({
@@ -47,6 +48,7 @@ export default function SignupPage() {
         description: "Your professional tax orbit has been initialized.",
       });
       
+      // 4. Redirect to Dashboard (Session is securely persisted by Firebase)
       router.push('/dashboard');
     } catch (error: any) {
       toast({
@@ -71,6 +73,11 @@ export default function SignupPage() {
         businessName: result.user.displayName || 'New Business',
         email: result.user.email || '',
         gstin: '',
+      });
+
+      toast({
+        title: "Identity Synced",
+        description: "Google identity successfully linked to TaxPilot.",
       });
 
       router.push('/dashboard');
@@ -100,7 +107,7 @@ export default function SignupPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase">Initialize Orbit</CardTitle>
+            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase tracking-widest">Initialize Orbit</CardTitle>
             <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">TaxPilot Mission Onboarding</CardDescription>
           </div>
         </CardHeader>
@@ -110,8 +117,8 @@ export default function SignupPage() {
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
-                  placeholder="Business Name" 
-                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14"
+                  placeholder="Business/Full Name" 
+                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   required
@@ -123,8 +130,8 @@ export default function SignupPage() {
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="email" 
-                  placeholder="Email address" 
-                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14"
+                  placeholder="Auth Email" 
+                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -136,8 +143,8 @@ export default function SignupPage() {
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="password" 
-                  placeholder="Password" 
-                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14"
+                  placeholder="Security Key" 
+                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -169,7 +176,7 @@ export default function SignupPage() {
 
           <Button 
             variant="outline" 
-            className="w-full border-white/10 bg-white/5 hover:bg-white/10 h-14 rounded-2xl font-bold"
+            className="w-full border-white/10 bg-white/5 hover:bg-white/10 h-14 rounded-2xl font-bold text-white"
             onClick={handleGoogleSignup}
             disabled={loading}
           >

@@ -16,6 +16,7 @@ export default function DashboardLayout({
   const { user, loading } = useUser();
   const router = useRouter();
 
+  // SECURE AUTH GUARD: Protects all sub-routes of /dashboard
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');

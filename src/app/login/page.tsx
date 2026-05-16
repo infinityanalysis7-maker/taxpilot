@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -26,11 +27,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Authorized", description: "Welcome back to the Command Hub." });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: "Access Denied",
-        description: error.message || "Unauthorized coordinates. Check credentials.",
+        description: error.message || "Unauthorized credentials detected.",
         variant: "destructive"
       });
     } finally {
@@ -44,6 +46,7 @@ export default function LoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      toast({ title: "Identity Synced", description: "Google Authorization Successful." });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
@@ -53,6 +56,34 @@ export default function LoginPage() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      toast({
+        title: "Input Required",
+        description: "Please enter your email to receive a reset link.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setResetting(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: "Transmission Sent",
+        description: "Password recovery protocol sent to your inbox."
+      });
+    } catch (error: any) {
+      toast({
+        title: "Transmission Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -71,7 +102,7 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase">Access Terminal</CardTitle>
+            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase tracking-widest">Access Terminal</CardTitle>
             <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Secure Mission Authorization</CardDescription>
           </div>
         </CardHeader>
@@ -83,7 +114,7 @@ export default function LoginPage() {
                 <Input 
                   type="email" 
                   placeholder="Auth Email" 
-                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14"
+                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -96,13 +127,25 @@ export default function LoginPage() {
                 <Input 
                   type="password" 
                   placeholder="Security Key" 
-                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14"
+                  className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
               </div>
             </div>
+            
+            <div className="flex justify-end">
+              <button 
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={resetting}
+                className="text-[10px] font-black text-slate-500 uppercase tracking-widest hover:text-indigo-400 transition-colors"
+              >
+                {resetting ? 'Sending Reset...' : 'Forgot Key?'}
+              </button>
+            </div>
+
             <Button 
               type="submit" 
               className="w-full bg-indigo-500 hover:bg-indigo-600 h-14 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-indigo-500/20"
@@ -128,7 +171,7 @@ export default function LoginPage() {
 
           <Button 
             variant="outline" 
-            className="w-full border-white/10 bg-white/5 hover:bg-white/10 h-14 rounded-2xl font-bold"
+            className="w-full border-white/10 bg-white/5 hover:bg-white/10 h-14 rounded-2xl font-bold text-white"
             onClick={handleGoogleLogin}
             disabled={loading}
           >

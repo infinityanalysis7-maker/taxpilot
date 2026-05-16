@@ -51,8 +51,12 @@ export function Sidebar() {
 
   const handleLogout = async () => {
     if (!auth) return;
-    await signOut(auth);
-    router.push('/login');
+    try {
+      await signOut(auth);
+      router.push('/login');
+    } catch (error) {
+      console.error("Logout error", error);
+    }
   };
 
   return (
