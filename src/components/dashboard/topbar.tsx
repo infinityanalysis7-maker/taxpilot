@@ -1,8 +1,7 @@
-
 "use client"
 
-import React, { useMemo } from 'react';
-import { Bell, Search, Sparkles, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Bell, Search, Sparkles, CheckCircle2, Clock, AlertTriangle, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
@@ -26,6 +25,7 @@ export function Topbar() {
   const db = useFirestore();
   const auth = useAuth();
   const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState('');
 
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -47,6 +47,14 @@ export function Topbar() {
 
   const { data: alerts } = useCollection(alertsQuery);
 
+  // Functional search for invoices and clients
+  const invoicesQuery = useMemoFirebase(() => {
+    if (!db || !user || !searchTerm) return null;
+    return query(collection(db, 'users', user.uid, 'invoices'), limit(5));
+  }, [db, user, searchTerm]);
+
+  const { data: searchResults } = useCollection(invoicesQuery);
+
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
@@ -59,9 +67,37 @@ export function Topbar() {
           <div className="absolute inset-0 bg-indigo-500/5 blur-xl group-focus-within:bg-indigo-500/10 transition-all rounded-full" />
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
           <Input 
-            placeholder="Command Search..." 
+            placeholder="Command Search Invoices..." 
             className="pl-12 bg-white/[0.03] border-white/10 focus-visible:ring-indigo-500/50 h-14 rounded-2xl font-bold tracking-tight text-white placeholder:text-slate-600 transition-all relative z-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
+          
+          {searchTerm && (
+            <div className="absolute top-16 left-0 w-full bg-slate-950/90 backdrop-blur-3xl border border-white/10 rounded-3xl p-4 shadow-2xl z-50">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-4 px-2">Mission Results</p>
+              <div className="space-y-2">
+                {searchResults?.filter(res => res.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) || res.clientName.toLowerCase().includes(searchTerm.toLowerCase())).map((res) => (
+                  <Link key={res.id} href={`/dashboard/invoices/${res.id}`} onClick={() => setSearchTerm('')}>
+                    <div className="p-4 rounded-2xl hover:bg-white/5 border border-transparent hover:border-white/5 transition-all flex justify-between items-center group">
+                      <div>
+                        <div className="text-sm font-black text-white group-hover:text-indigo-400">{res.invoiceNumber}</div>
+                        <div className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">{res.clientName}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs font-black text-indigo-400">₹{res.amount.toLocaleString()}</div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+                {(!searchResults || searchResults.length === 0) && (
+                  <div className="p-8 text-center text-[10px] font-black uppercase text-slate-600 tracking-widest">
+                    No matching nodes detected
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

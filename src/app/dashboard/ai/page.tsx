@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Loader2, Save, Trash2, Info, Volume2, VolumeX } from 'lucide-react';
+import { Send, Bot, User, Loader2, Save, Trash2, Info, Volume2, VolumeX, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -53,13 +53,28 @@ export default function AITaxAdvisor() {
         chatHistory: messages.map(m => ({ role: m.role, content: m.content }))
       });
 
+      if (!result || !result.answer) throw new Error("Empty AI response");
+
       setMessages(prev => [...prev, { role: 'model', content: result.answer }]);
-    } catch (error) {
+    } catch (error: any) {
+      // Handle Free Tier Quota Errors specifically
+      const isQuotaError = error.message?.toLowerCase().includes('quota') || error.message?.toLowerCase().includes('rate limit');
+      
       toast({
-        title: "AI Error",
-        description: "Failed to connect to TaxPilot AI. Please try again later.",
+        title: isQuotaError ? "AI Pilot on Standby" : "AI Interface Error",
+        description: isQuotaError 
+          ? "The free-tier quota has been reached. Please wait 60 seconds before next mission."
+          : "Could not establish connection to the Advisor node.",
         variant: "destructive"
       });
+      
+      // Add a system message about the quota if relevant
+      if (isQuotaError) {
+        setMessages(prev => [...prev, { 
+          role: 'model', 
+          content: "System Warning: Pilot is momentarily offline due to API rate limits. Please re-attempt your query in 60 seconds." 
+        }]);
+      }
     } finally {
       setLoading(false);
     }
@@ -276,8 +291,9 @@ export default function AITaxAdvisor() {
                 <Send className="w-6 h-6" />
               </Button>
             </div>
-            <p className="text-[10px] text-slate-600 mt-4 text-center uppercase tracking-[0.3em] font-black">
-              AI guidance is informative. Always consult a CA for final decisions.
+            <p className="text-[10px] text-slate-600 mt-4 text-center uppercase tracking-[0.3em] font-black flex items-center justify-center gap-2">
+              <AlertTriangle className="w-3 h-3 text-orange-400" />
+              Free-Tier Key Active. Large queries may hit rate limits.
             </p>
           </div>
         </Card>

@@ -11,7 +11,10 @@ import {
   Receipt,
   Loader2,
   Zap,
-  Star
+  Star,
+  ShieldCheck,
+  ChevronRight,
+  Circle
 } from 'lucide-react';
 import { 
   Card, 
@@ -31,8 +34,8 @@ import {
 } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useUser, useCollection } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useFirestore, useUser, useCollection, useDoc } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import Link from 'next/link';
 
@@ -49,6 +52,7 @@ export default function DashboardHome() {
   }, [db, user]);
 
   const { data: invoices, loading } = useCollection(invoicesQuery);
+  const { data: profile } = useDoc(useMemoFirebase(() => (db && user ? doc(db, 'users', user.uid) : null), [db, user]));
 
   const stats = useMemo(() => {
     if (!invoices) return { totalSales: 0, totalGst: 0, count: 0, chartData: [] };
@@ -70,6 +74,15 @@ export default function DashboardHome() {
     return { totalSales, totalGst, count: invoices.length, chartData };
   }, [invoices]);
 
+  const readinessSteps = [
+    { label: "Configure Business Profile", done: !!profile?.businessName, href: "/dashboard/settings" },
+    { label: "Verify GSTIN Identity", done: !!profile?.gstin, href: "/dashboard/settings" },
+    { label: "Add First Client Entity", done: false, href: "/dashboard/clients" }, // This could be checked by another collection hook
+    { label: "Generate Tax Invoice", done: stats.count > 0, href: "/dashboard/invoices/new" }
+  ];
+
+  const readinessScore = Math.round((readinessSteps.filter(s => s.done).length / readinessSteps.length) * 100);
+
   if (loading) {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
@@ -84,7 +97,6 @@ export default function DashboardHome() {
 
   return (
     <div className="space-y-10 pb-20">
-      {/* Dynamic Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2">
           <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
@@ -108,33 +120,66 @@ export default function DashboardHome() {
         </div>
       </div>
 
-      {/* Stats Holograms */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: "Total Revenue", value: `₹${stats.totalSales.toLocaleString()}`, change: "+12.4%", icon: Zap, color: "indigo" },
-          { label: "Tax Liability", value: `₹${stats.totalGst.toLocaleString()}`, change: "Payable", icon: Star, color: "sky" },
-          { label: "Entity Health", value: "98.2%", change: "Healthy", icon: CheckCircle2, color: "emerald" },
-          { label: "Active Nodes", value: stats.count.toString(), change: "Syncing", icon: TrendingUp, color: "purple" },
-        ].map((stat, i) => (
-          <Card key={i} className="glass-card p-6 relative overflow-hidden group neo-3d">
-            <div className={`absolute top-0 right-0 w-24 h-24 bg-${stat.color}-500/10 blur-[50px] transition-all group-hover:scale-150`} />
-            <div className="flex items-center justify-between mb-6">
-              <div className={`w-12 h-12 rounded-2xl bg-${stat.color}-500/10 flex items-center justify-center text-${stat.color}-400 shadow-inner`}>
-                <stat.icon className="w-6 h-6" />
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <Card className="lg:col-span-3 glass-card p-8 neo-3d border-white/[0.05]">
+           <div className="flex flex-col md:flex-row items-center gap-10">
+              <div className="relative w-48 h-48 shrink-0">
+                <svg className="w-full h-full transform -rotate-90">
+                  <circle cx="96" cy="96" r="80" stroke="rgba(255,255,255,0.03)" strokeWidth="12" fill="transparent" />
+                  <circle cx="96" cy="96" r="80" stroke="url(#dashGradient)" strokeWidth="12" fill="transparent" strokeDasharray={502.6} strokeDashoffset={502.6 * (1 - readinessScore / 100)} strokeLinecap="round" className="transition-all duration-1000" />
+                  <defs>
+                    <linearGradient id="dashGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#6366F1" />
+                      <stop offset="100%" stopColor="#38BDF8" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-5xl font-black tracking-tighter">{readinessScore}%</span>
+                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Ready</span>
+                </div>
               </div>
-              <Badge variant="outline" className="border-white/5 bg-white/5 text-[10px] font-bold">
-                {stat.change}
-              </Badge>
+              <div className="flex-grow space-y-6 w-full">
+                <div>
+                  <h3 className="text-xl font-black tracking-tight mb-1">Pilot Readiness Checklist</h3>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Complete these steps to optimize your tax mission.</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {readinessSteps.map((step, i) => (
+                    <Link key={i} href={step.href}>
+                      <div className={`p-4 rounded-2xl border transition-all flex items-center justify-between group cursor-pointer ${step.done ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400' : 'bg-white/5 border-white/5 text-slate-400 hover:border-indigo-500/30'}`}>
+                        <div className="flex items-center gap-3">
+                          {step.done ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4 opacity-30" />}
+                          <span className="text-[10px] font-black uppercase tracking-widest">{step.label}</span>
+                        </div>
+                        <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all" />
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+           </div>
+        </Card>
+
+        <Card className="glass-card p-8 bg-indigo-600 border-none shadow-2xl relative overflow-hidden group">
+           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
+              <Zap className="w-24 h-24" />
             </div>
-            <div className="space-y-1">
-              <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">{stat.label}</div>
-              <div className="text-3xl font-black tracking-tighter">{stat.value}</div>
+            <div className="relative z-10 space-y-6">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Quick Insight</h3>
+              <p className="text-sm font-bold leading-relaxed">
+                Your liability node for October is currently ₹{stats.totalGst.toLocaleString()}. 
+                Ensure all input tax credits are scanned to reduce this amount.
+              </p>
+              <Link href="/dashboard/ai">
+                <Button className="w-full bg-white text-indigo-600 hover:bg-indigo-50 rounded-xl font-black uppercase text-[10px] tracking-widest h-12">
+                  Ask AI Advisor
+                </Button>
+              </Link>
             </div>
-          </Card>
-        ))}
+        </Card>
       </div>
 
-      {/* Main Control Center */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2 glass-card p-8 neo-3d">
           <div className="flex flex-row items-center justify-between mb-10">
@@ -200,7 +245,7 @@ export default function DashboardHome() {
           <div className="relative w-56 h-56 mb-10">
             <svg className="w-full h-full transform -rotate-90">
               <circle cx="112" cy="112" r="95" stroke="rgba(255,255,255,0.03)" strokeWidth="16" fill="transparent" />
-              <circle cx="112" cy="112" r="95" stroke="url(#scoreGradient)" strokeWidth="16" fill="transparent" strokeDasharray={596.6} strokeDashoffset={596.6 * (1 - (stats.count > 0 ? 0.95 : 0.2))} strokeLinecap="round" className="drop-shadow-[0_0_15px_rgba(129,140,248,0.5)] transition-all duration-1000" />
+              <circle cx="112" cy="112" r="95" stroke="url(#scoreGradient)" strokeWidth="16" fill="transparent" strokeDasharray={596.6} strokeDashoffset={596.6 * (1 - (readinessScore / 100))} strokeLinecap="round" className="drop-shadow-[0_0_15px_rgba(129,140,248,0.5)] transition-all duration-1000" />
               <defs>
                 <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#6366F1" />
@@ -209,7 +254,7 @@ export default function DashboardHome() {
               </defs>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-6xl font-black tracking-tighter glow-text">{stats.count > 0 ? 95 : 20}</span>
+              <span className="text-6xl font-black tracking-tighter glow-text">{readinessScore}</span>
               <span className="text-[10px] font-black text-indigo-400 tracking-[0.2em] uppercase">Operational</span>
             </div>
           </div>
