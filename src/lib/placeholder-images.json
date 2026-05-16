@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-dashboard",
+      "description": "TaxPilot Dashboard Mockup",
+      "imageUrl": "https://picsum.photos/seed/taxpilot-dash/1200/800",
+      "imageHint": "dashboard software"
+    },
+    {
+      "id": "feature-gst",
+      "description": "GST Filing Illustration",
+      "imageUrl": "https://picsum.photos/seed/gst-filing/600/400",
+      "imageHint": "finance analysis"
+    }
+  ]
 }
