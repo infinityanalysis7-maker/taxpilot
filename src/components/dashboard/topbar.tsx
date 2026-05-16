@@ -1,7 +1,8 @@
+
 "use client"
 
-import React from 'react';
-import { Bell, Search, Sparkles } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Bell, Search, Sparkles, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
@@ -12,8 +13,8 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { useUser, useDoc, useFirestore, useAuth } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useUser, useDoc, useFirestore, useAuth, useCollection } from '@/firebase';
+import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
@@ -31,6 +32,19 @@ export function Topbar() {
   }, [db, user]);
 
   const { data: profile } = useDoc(userProfileRef);
+
+  // Fetch upcoming alerts for the notification center
+  const alertsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'events'),
+      where('status', '==', 'Pending'),
+      orderBy('date', 'asc'),
+      limit(5)
+    );
+  }, [db, user]);
+
+  const { data: alerts } = useCollection(alertsQuery);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -67,10 +81,44 @@ export function Topbar() {
         )}
 
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="w-12 h-12 text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-2xl transition-all relative">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-indigo-500 rounded-full border-2 border-slate-950 shadow-[0_0_8px_rgba(99,102,241,1)]" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="w-12 h-12 text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-2xl transition-all relative group">
+                <Bell className={cn("w-5 h-5", alerts && alerts.length > 0 ? "animate-bounce" : "")} />
+                {alerts && alerts.length > 0 && (
+                  <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-indigo-500 rounded-full border-2 border-slate-950 shadow-[0_0_8px_rgba(99,102,241,1)]" />
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80 bg-slate-950/90 backdrop-blur-3xl border-white/10 text-white p-3 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+              <DropdownMenuLabel className="font-black text-lg p-3 tracking-tighter">Tactical Alerts</DropdownMenuLabel>
+              <DropdownMenuSeparator className="bg-white/5" />
+              <div className="max-h-[300px] overflow-y-auto custom-scrollbar p-1 space-y-1">
+                {alerts?.length === 0 ? (
+                  <div className="p-10 text-center space-y-2">
+                    <CheckCircle2 className="w-8 h-8 text-emerald-500/20 mx-auto" />
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">No Critical Threats</p>
+                  </div>
+                ) : alerts?.map((alert: any) => (
+                  <DropdownMenuItem key={alert.id} className="focus:bg-indigo-500/10 rounded-2xl p-4 cursor-pointer flex gap-4 border border-transparent hover:border-white/5">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4 text-indigo-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-black truncate">{alert.title}</div>
+                      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Due: {alert.date}</div>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              <DropdownMenuSeparator className="bg-white/5" />
+              <Link href="/dashboard/calendar">
+                <DropdownMenuItem className="focus:bg-indigo-500/20 text-indigo-400 rounded-2xl p-4 cursor-pointer font-bold text-center justify-center transition-colors uppercase text-[10px] tracking-[0.2em]">
+                  View Full Roadmap
+                </DropdownMenuItem>
+              </Link>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
