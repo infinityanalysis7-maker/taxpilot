@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -12,14 +11,19 @@ import {
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
+/**
+ * PRODUCTION-GRADE HOOK
+ * Safely listens to a single document and handles loading/error states.
+ */
 export function useDoc<T = DocumentData>(ref: DocumentReference<T> | null) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<FirestoreError | null>(null);
 
   useEffect(() => {
+    // Wait for the reference to be provided (usually waiting for user.uid)
     if (!ref) {
-      setLoading(false);
+      setLoading(true);
       return;
     }
 
@@ -35,6 +39,7 @@ export function useDoc<T = DocumentData>(ref: DocumentReference<T> | null) {
           path: ref.path,
           operation: 'get',
         });
+        
         errorEmitter.emit('permission-error', permissionError);
         setError(serverError);
         setLoading(false);
