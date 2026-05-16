@@ -24,6 +24,7 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, addDoc, serverTimestamp, query, orderBy, limit } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { getFinancialYear, getAssessmentYear } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ITRAssistant() {
   const [income, setIncome] = useState(1200000);
@@ -228,9 +229,4 @@ export default function ITRAssistant() {
       </div>
     </div>
   );
-}
-
-function useToast() {
-  const { toast } = require('@/hooks/use-toast');
-  return { toast };
 }
