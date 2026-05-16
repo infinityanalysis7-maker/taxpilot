@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -8,7 +9,10 @@ import {
   ShieldCheck,
   Globe,
   Smartphone,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink,
+  Database,
+  Users as UsersIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -74,7 +78,6 @@ export default function SettingsPage() {
     updateUserProfile(db, user.uid, formData);
     logActivity(db, user.uid, 'UPDATE_PROFILE', { businessName: formData.businessName });
     
-    // Simulate immediate feedback for UX
     setTimeout(() => {
       setIsSaving(false);
       toast({
@@ -106,77 +109,88 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="glass-card p-10 neo-3d border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 mb-10 flex items-center gap-2">
-              <Building2 className="w-4 h-4" />
-              Corporate Matrix
-            </h3>
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Registered Business Name</Label>
-                <Input 
-                  value={formData.businessName}
-                  onChange={(e) => setFormData({...formData, businessName: e.target.value})}
-                  placeholder="e.g. Acme Solutions Pvt Ltd"
-                  className="bg-slate-950 border-white/10 rounded-xl h-14"
-                  required
-                />
+          <form onSubmit={handleSave} className="space-y-8">
+            <Card className="glass-card p-10 neo-3d border-white/[0.05]">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 mb-10 flex items-center gap-2">
+                <Building2 className="w-4 h-4" />
+                Corporate Matrix
+              </h3>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Registered Business Name</Label>
+                  <Input 
+                    value={formData.businessName}
+                    onChange={(e) => setFormData({...formData, businessName: e.target.value})}
+                    placeholder="e.g. Acme Solutions Pvt Ltd"
+                    className="bg-slate-950 border-white/10 rounded-xl h-14"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Primary GSTIN</Label>
+                  <Input 
+                    value={formData.gstin}
+                    onChange={(e) => setFormData({...formData, gstin: e.target.value})}
+                    placeholder="e.g. 29AAAAA0000A1Z5"
+                    className="bg-slate-950 border-white/10 rounded-xl h-14 font-mono uppercase tracking-widest"
+                  />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Primary GSTIN</Label>
-                <Input 
-                  value={formData.gstin}
-                  onChange={(e) => setFormData({...formData, gstin: e.target.value})}
-                  placeholder="e.g. 29AAAAA0000A1Z5"
-                  className="bg-slate-950 border-white/10 rounded-xl h-14 font-mono uppercase tracking-widest"
-                />
-              </div>
-            </div>
-          </Card>
+            </Card>
 
-          <Card className="glass-card p-10 neo-3d border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 mb-10 flex items-center gap-2">
-              <Smartphone className="w-4 h-4" />
-              Communication Array
-            </h3>
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Public Email</Label>
-                  <Input 
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    placeholder="billing@company.com"
-                    className="bg-slate-950 border-white/10 rounded-xl h-14"
-                  />
+            <Card className="glass-card p-10 neo-3d border-white/[0.05]">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 mb-10 flex items-center gap-2">
+                <Smartphone className="w-4 h-4" />
+                Communication Array
+              </h3>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Public Email</Label>
+                    <Input 
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({...formData, email: e.target.value})}
+                      placeholder="billing@company.com"
+                      className="bg-slate-950 border-white/10 rounded-xl h-14"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Direct Phone</Label>
+                    <Input 
+                      value={formData.phone}
+                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                      placeholder="+91 98765 43210"
+                      className="bg-slate-950 border-white/10 rounded-xl h-14"
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Direct Phone</Label>
-                  <Input 
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    placeholder="+91 98765 43210"
-                    className="bg-slate-950 border-white/10 rounded-xl h-14"
-                  />
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Digital Terminal (Website)</Label>
+                  <div className="relative">
+                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input 
+                      value={formData.website}
+                      onChange={(e) => setFormData({...formData, website: e.target.value})}
+                      placeholder="www.company.com"
+                      className="pl-12 bg-slate-950 border-white/10 rounded-xl h-14"
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Digital Terminal (Website)</Label>
-                <div className="relative">
-                  <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input 
-                    value={formData.website}
-                    onChange={(e) => setFormData({...formData, website: e.target.value})}
-                    placeholder="www.company.com"
-                    className="pl-12 bg-slate-950 border-white/10 rounded-xl h-14"
-                  />
-                </div>
-              </div>
-            </div>
-          </Card>
+            </Card>
+
+            <Button 
+              type="submit"
+              disabled={isSaving}
+              className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl"
+            >
+              {isSaving ? <Loader2 className="animate-spin" /> : <Save className="w-4 h-4 mr-3" />}
+              Sync Profile Node
+            </Button>
+          </form>
         </div>
 
         <div className="space-y-8">
@@ -192,28 +206,41 @@ export default function SettingsPage() {
                   <div className="text-2xl font-black">Enterprise S-Level</div>
                 </div>
               </div>
-              <Button 
-                type="submit"
-                disabled={isSaving}
-                className="w-full h-16 bg-white text-indigo-600 hover:bg-indigo-50 rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl shadow-indigo-900/30"
-              >
-                {isSaving ? <Loader2 className="animate-spin" /> : <Save className="w-4 h-4 mr-3" />}
-                Sync Profile
-              </Button>
+              <p className="text-[10px] font-bold text-indigo-100 leading-relaxed uppercase tracking-widest">
+                All data is encrypted and isolated via Firebase Multi-Tenant Protocol.
+              </p>
             </div>
           </Card>
 
           <Card className="glass-card p-10 rounded-[40px] border-white/[0.05]">
             <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8 flex items-center gap-3">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              Security Protocol
+              <Database className="w-4 h-4 text-emerald-500" />
+              Admin Console
             </h3>
-            <p className="text-[10px] font-bold text-slate-400 leading-relaxed uppercase tracking-widest">
-              Identity nodes are verified against GSTN Rule 46. Ensure your GSTIN is accurate to prevent Input Tax Credit (ITC) friction for your fleet clients.
-            </p>
+            <div className="space-y-6">
+              <p className="text-[10px] font-bold text-slate-400 leading-relaxed uppercase tracking-widest">
+                To manage all users and raw database records, visit your project headquarters.
+              </p>
+              <div className="space-y-3">
+                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group">
+                  <div className="flex items-center gap-3">
+                    <UsersIcon className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">User List</span>
+                  </div>
+                  <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-white transition-colors" />
+                </a>
+                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group">
+                  <div className="flex items-center gap-3">
+                    <Database className="w-4 h-4 text-sky-400" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Raw Database</span>
+                  </div>
+                  <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-white transition-colors" />
+                </a>
+              </div>
+            </div>
           </Card>
         </div>
-      </form>
+      </div>
     </div>
   );
 }
