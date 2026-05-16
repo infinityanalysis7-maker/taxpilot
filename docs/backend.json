@@ -10,7 +10,9 @@
         "email": { "type": "string", "format": "email" },
         "displayName": { "type": "string" },
         "businessName": { "type": "string" },
-        "gstin": { "type": "string" }
+        "gstin": { "type": "string" },
+        "phone": { "type": "string" },
+        "website": { "type": "string" }
       },
       "required": ["uid", "email"]
     },
@@ -56,6 +58,48 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["financialYear", "income", "oldTax", "newTax"]
+    },
+    "PayrollRecord": {
+      "title": "Payroll Record",
+      "description": "Monthly employee contribution record for EPF/ESI.",
+      "type": "object",
+      "properties": {
+        "month": { "type": "string" },
+        "employeeCount": { "type": "number" },
+        "totalWages": { "type": "number" },
+        "epfContribution": { "type": "number" },
+        "esiContribution": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["month", "totalWages", "status"]
+    },
+    "Client": {
+      "title": "Business Client",
+      "description": "A business client managed by a Chartered Accountant.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "gstin": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "type": { "type": "string", "enum": ["Proprietorship", "Pvt Ltd", "LLP"] },
+        "complianceStatus": { "type": "string", "enum": ["Healthy", "Warning", "Critical"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "type"]
+    },
+    "ComplianceEvent": {
+      "title": "Compliance Event",
+      "description": "A custom or system-generated tax deadline.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Filed"] },
+        "color": { "type": "string" }
+      },
+      "required": ["title", "date", "status"]
     }
   },
   "auth": {
@@ -77,6 +121,18 @@
     "/users/{userId}/computations/{compId}": {
       "schema": "#/backend/entities/TaxComputation",
       "description": "Saved tax planning records."
+    },
+    "/users/{userId}/payroll/{payrollId}": {
+      "schema": "#/backend/entities/PayrollRecord",
+      "description": "Collection of monthly payroll records."
+    },
+    "/users/{userId}/clients/{clientId}": {
+      "schema": "#/backend/entities/Client",
+      "description": "Portfolio of clients managed by this professional user."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": "#/backend/entities/ComplianceEvent",
+      "description": "Custom user deadlines and events."
     }
   }
 }
