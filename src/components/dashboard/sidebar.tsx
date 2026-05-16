@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { Logo } from '@/components/brand/logo';
 
 const menuItems = [
   { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
@@ -40,27 +41,6 @@ const menuItems = [
   { icon: CalendarIcon, label: 'Calendar', href: '/dashboard/calendar' },
   { icon: Settings, label: 'Settings', href: '/dashboard/settings' },
 ];
-
-function Logo({ collapsed }: { collapsed: boolean }) {
-  return (
-    <div className="flex items-center gap-3 group">
-      <div className="relative w-11 h-11 shrink-0">
-        <div className="absolute inset-0 bg-indigo-500 rounded-2xl blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
-        <svg viewBox="0 0 100 100" className="relative w-full h-full text-white fill-none stroke-current stroke-[6]" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 30L50 15L80 30L80 70L50 85L20 70V30Z" fill="rgba(255,255,255,0.05)" />
-          <path d="M50 15V85" className="opacity-40" />
-          <path d="M30 45L50 60L70 45" stroke="white" strokeWidth="8" />
-          <circle cx="50" cy="50" r="5" fill="white" stroke="none" />
-        </svg>
-      </div>
-      {!collapsed && (
-        <span className="text-2xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/40">
-          TAX<span className="text-indigo-400">PILOT</span>
-        </span>
-      )}
-    </div>
-  );
-}
 
 export function Sidebar() {
   const pathname = usePathname();

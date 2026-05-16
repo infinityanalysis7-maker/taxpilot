@@ -1,11 +1,10 @@
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
   ArrowRight, 
-  CheckCircle2, 
   ShieldCheck, 
-  Zap, 
   Bot, 
   FileText, 
   Calendar, 
@@ -14,31 +13,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Accordion, 
-  AccordionContent, 
-  AccordionItem, 
-  AccordionTrigger 
-} from '@/components/ui/accordion';
-
-function Logo() {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="relative w-12 h-12">
-        <div className="absolute inset-0 bg-indigo-500 rounded-2xl blur-lg opacity-40" />
-        <svg viewBox="0 0 100 100" className="relative w-full h-full text-white fill-none stroke-current stroke-[6]" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 30L50 15L80 30L80 70L50 85L20 70V30Z" fill="rgba(255,255,255,0.05)" />
-          <path d="M30 45L50 60L70 45" stroke="white" strokeWidth="8" />
-          <circle cx="50" cy="50" r="5" fill="white" stroke="none" />
-        </svg>
-      </div>
-      <span className="text-3xl font-black tracking-tighter">
-        TAX<span className="text-indigo-400">PILOT</span>
-      </span>
-    </div>
-  );
-}
+import { Card } from '@/components/ui/card';
+import { Logo } from '@/components/brand/logo';
 
 export default function LandingPage() {
   return (
@@ -93,7 +69,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Futuristic Dashboard Image */}
             <div className="mt-24 relative max-w-6xl mx-auto group perspective-1000">
               <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-sky-500 rounded-3xl blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
               <div className="relative glass-card rounded-3xl overflow-hidden neo-3d">
@@ -110,7 +85,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Feature Grid with 3D effects */}
         <section id="features" className="py-32 bg-black/40">
           <div className="container mx-auto px-6">
             <div className="text-center mb-24 space-y-4">
@@ -144,7 +118,7 @@ export default function LandingPage() {
 
       <footer className="bg-black py-24 border-t border-white/5">
         <div className="container mx-auto px-6 text-center space-y-12">
-          <Logo />
+          <Logo className="justify-center" />
           <p className="text-slate-600 text-xs font-black uppercase tracking-[0.4em]">© 2024 TAXPILOT PROTOCOL • BENGALURU NODE</p>
         </div>
       </footer>
