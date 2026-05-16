@@ -18,6 +18,7 @@ import { doc, collection, query, where, orderBy, limit } from 'firebase/firestor
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
 export function Topbar() {
