@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -19,7 +20,8 @@ import {
   Info,
   Wifi,
   WifiOff,
-  ArrowRight
+  ArrowRight,
+  IndianRupee
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -93,27 +95,27 @@ export default function DashboardHome() {
     const filedCount = events?.filter(e => e.status === 'Filed').length || 0;
     const gstPts = Math.min(30, filedCount * 10);
     score += gstPts;
-    breakdown.push({ label: 'GST Filings', score: gstPts, max: 30 });
+    breakdown.push({ label: 'Tax Filings', score: gstPts, max: 30 });
 
     // Records Reconciled (20 pts)
     const invoicePts = invoices && invoices.length > 0 ? 20 : 0;
     score += invoicePts;
-    breakdown.push({ label: 'Reconciliation', score: invoicePts, max: 20 });
+    breakdown.push({ label: 'Sales Records', score: invoicePts, max: 20 });
 
     // Expenses Ingested (20 pts)
     const expPts = expenses && expenses.length > 0 ? 20 : 0;
     score += expPts;
-    breakdown.push({ label: 'ITC Capture', score: expPts, max: 20 });
+    breakdown.push({ label: 'Expense Tracking', score: expPts, max: 20 });
 
     // Payroll filed (15 pts)
     const payPts = payroll && payroll.length > 0 ? 15 : 0;
     score += payPts;
-    breakdown.push({ label: 'Staff Records', score: payPts, max: 15 });
+    breakdown.push({ label: 'Staff Payroll', score: payPts, max: 15 });
 
     // Profile (15 pts)
     const profPts = profile?.gstin ? 15 : profile?.businessName ? 10 : 0;
     score += profPts;
-    breakdown.push({ label: 'Identity Node', score: profPts, max: 15 });
+    breakdown.push({ label: 'Profile Complete', score: profPts, max: 15 });
 
     return { score, breakdown };
   }, [invoices, expenses, payroll, profile, events]);
@@ -124,10 +126,12 @@ export default function DashboardHome() {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center space-y-6">
         <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
-        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Authorizing Secure Hub...</p>
+        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Loading Dashboard...</p>
       </div>
     );
   }
+
+  const greetingName = profile?.businessName || user?.displayName || user?.email?.split('@')[0] || 'Business Owner';
 
   return (
     <div className="space-y-10 pb-20">
@@ -145,9 +149,9 @@ export default function DashboardHome() {
             )}
           </div>
           <h1 className="text-4xl lg:text-5xl font-black tracking-tighter text-white">
-            Hello, <span className="text-indigo-500">{profile?.businessName || 'TaxPilot User'}</span>
+            Hello, <span className="text-indigo-500">{greetingName}</span>
           </h1>
-          <p className="text-slate-400 text-sm font-medium">Monitoring your statutory trajectories for FY {fy}.</p>
+          <p className="text-slate-400 text-sm font-medium">Monitoring your business compliance for FY {fy}.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="bg-slate-900 border border-white/5 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -156,7 +160,7 @@ export default function DashboardHome() {
           </div>
           <Link href="/dashboard/invoices/new">
             <Button className="bg-indigo-600 hover:bg-indigo-50 text-white rounded-xl px-6 h-12 font-bold transition-all shadow-lg shadow-indigo-600/20 text-xs uppercase tracking-widest">
-              Transmit Bill
+              Create New Bill
             </Button>
           </Link>
         </div>
@@ -193,8 +197,8 @@ export default function DashboardHome() {
               <div className="flex-grow space-y-8 w-full">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-2xl font-black tracking-tight mb-1 text-white uppercase italic">Compliance Health</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em]">System-wide audit integrity metrics.</p>
+                    <h3 className="text-2xl font-black tracking-tight mb-1 text-white uppercase italic">Compliance Status</h3>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em]">Business readiness and audit integrity.</p>
                   </div>
                   <Link href="/dashboard/compliance/penalty-calculator">
                     <Button variant="ghost" size="sm" className="h-8 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-[9px] font-black uppercase tracking-widest border border-rose-500/10">
@@ -222,42 +226,46 @@ export default function DashboardHome() {
         <Card className="glass-card p-10 bg-indigo-500/[0.03] border-indigo-500/10 shadow-2xl relative overflow-hidden group">
             <div className="relative z-10 space-y-10">
               <div className="flex items-center justify-between">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-indigo-400">Tactical Actions</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-indigo-400">Next Actions</h3>
                 <TrendingUp className="w-4 h-4 text-indigo-400 opacity-40" />
               </div>
               <div className="space-y-6">
                 {complianceMetrics.score < 100 ? (
                   <div className="space-y-4">
-                    <div className="flex gap-4 items-start group/task cursor-pointer">
-                      <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/10 group-hover/task:bg-indigo-500 group-hover/task:text-white transition-all">
-                        <ArrowRight className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-bold text-slate-200 leading-tight uppercase tracking-widest mb-1">Increase Health Score</p>
-                        <p className="text-[9px] text-slate-500 font-medium leading-relaxed uppercase">Update your GSTIN in settings to gain 15 points.</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-4 items-start group/task cursor-pointer">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/10 group-hover/task:bg-emerald-500 group-hover/task:text-white transition-all">
-                        <IndianRupee className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-bold text-slate-200 leading-tight uppercase tracking-widest mb-1">Scan Purchase Bill</p>
-                        <p className="text-[9px] text-slate-500 font-medium leading-relaxed uppercase">Claim your ITC to reduce tax liability by ₹2,450.</p>
-                      </div>
-                    </div>
+                    {!profile?.gstin && (
+                      <Link href="/dashboard/settings" className="flex gap-4 items-start group/task cursor-pointer">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/10 group-hover/task:bg-indigo-500 group-hover/task:text-white transition-all">
+                          <ArrowRight className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-bold text-slate-200 leading-tight uppercase tracking-widest mb-1">Finish Profile</p>
+                          <p className="text-[9px] text-slate-500 font-medium leading-relaxed uppercase">Add your GSTIN to reach 100% health.</p>
+                        </div>
+                      </Link>
+                    )}
+                    {(!invoices || invoices.length === 0) && (
+                      <Link href="/dashboard/invoices/new" className="flex gap-4 items-start group/task cursor-pointer">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/10 group-hover/task:bg-emerald-500 group-hover/task:text-white transition-all">
+                          <Plus className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-bold text-slate-200 leading-tight uppercase tracking-widest mb-1">First Invoice</p>
+                          <p className="text-[9px] text-slate-500 font-medium leading-relaxed uppercase">Generate a bill to start tracking sales.</p>
+                        </div>
+                      </Link>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">
                     <Sparkles className="w-10 h-10 text-emerald-400 mx-auto mb-4 animate-pulse" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-200">Optimal Orbit Reached</p>
-                    <p className="text-[9px] text-slate-500 font-medium uppercase mt-2">All records are statutory aligned.</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-200">Perfect Compliance</p>
+                    <p className="text-[9px] text-slate-500 font-medium uppercase mt-2">All your records are up to date.</p>
                   </div>
                 )}
               </div>
               <Link href="/dashboard/ai" className="block pt-6 border-t border-white/5">
                 <Button className="w-full bg-indigo-600 hover:bg-indigo-50 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest h-12 shadow-xl shadow-indigo-900/30">
-                  Ask AI Advisor
+                  Ask Your AI Assistant
                 </Button>
               </Link>
             </div>
@@ -266,10 +274,10 @@ export default function DashboardHome() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: "Gross Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
-          { label: "Net Tax Output", value: `₹${stats.totalGst.toLocaleString()}`, icon: IndianRupee, color: "sky" },
+          { label: "Total Sales", value: `₹${stats.totalSales.toLocaleString()}`, icon: Briefcase, color: "indigo" },
+          { label: "Tax Liability", value: `₹${stats.totalGst.toLocaleString()}`, icon: IndianRupeeIcon, color: "sky" },
           { label: "Active Records", value: stats.count.toString(), icon: ShieldCheck, color: "emerald" },
-          { label: "Sync Status", value: isOnline ? "Optimal (Online)" : "Offline Queue", icon: isOnline ? Wifi : WifiOff, color: isOnline ? "emerald" : "amber" },
+          { label: "Cloud Sync", value: isOnline ? "Connected" : "Offline", icon: isOnline ? Wifi : WifiOff, color: isOnline ? "emerald" : "amber" },
         ].map((item, i) => (
           <Card key={i} className="glass-card p-8 border-white/[0.05] group hover:border-indigo-500/20 transition-all">
             <div className={`w-10 h-10 rounded-xl mb-6 flex items-center justify-center bg-${item.color}-500/10 text-${item.color}-400 shadow-inner group-hover:scale-110 transition-transform`}>
@@ -284,6 +292,10 @@ export default function DashboardHome() {
   );
 }
 
-const IndianRupee = ({ className }: { className?: string }) => (
+const Plus = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+);
+
+const IndianRupeeIcon = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
 );

@@ -50,7 +50,7 @@ export default function EWayBills() {
     if (!db || !user) return;
     cancelEWayBill(db, user.uid, id);
     logActivity(db, user.uid, 'CANCEL_EWAY_BILL', { billNumber: num });
-    toast({ title: "Node Deactivated", description: `E-Way Bill ${num} has been cancelled.` });
+    toast({ title: "Bill Cancelled", description: `E-Way Bill ${num} has been cancelled.` });
   };
 
   return (
@@ -58,15 +58,15 @@ export default function EWayBills() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <Badge className="bg-sky-500/10 text-sky-400 border-sky-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
-            Logistics Protocol
+            Transport Records
           </Badge>
-          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">E-Way Bill <span className="text-sky-400">Manager</span></h1>
-          <p className="text-slate-400 text-lg">Electronic way bill tracking and mission-critical logistics compliance.</p>
+          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">E-Way <span className="text-sky-400">Bills</span></h1>
+          <p className="text-slate-400 text-lg">Manage your electronic way bills for goods movement.</p>
         </div>
         <Link href="/dashboard/invoices">
           <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-sky-600 to-sky-400 hover:scale-105 transition-all shadow-xl shadow-sky-500/30 font-black uppercase tracking-widest">
             <Plus className="w-5 h-5 mr-3" />
-            New Transport Node
+            Generate E-Way Bill
           </Button>
         </Link>
       </div>
@@ -84,7 +84,7 @@ export default function EWayBills() {
             <table className="w-full text-left">
               <thead className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 border-b border-white/5">
                 <tr>
-                  <th className="px-8 py-6">Bill & Trajectory</th>
+                  <th className="px-8 py-6">Bill Details</th>
                   <th className="px-8 py-6">Vehicle Details</th>
                   <th className="px-8 py-6">Status</th>
                   <th className="px-8 py-6 text-right">Actions</th>
@@ -95,15 +95,22 @@ export default function EWayBills() {
                   <tr>
                     <td colSpan={4} className="py-24 text-center">
                       <Loader2 className="w-10 h-10 animate-spin text-sky-400 mx-auto mb-4" />
-                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Syncing Transport Nodes...</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Loading Bills...</p>
                     </td>
                   </tr>
                 ) : bills?.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-24 text-center">
-                      <Truck className="w-16 h-16 text-slate-800 mx-auto mb-6 opacity-50" />
-                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">No Active Logistics Missions</p>
-                      <p className="text-xs text-slate-700 mt-2">Generate an E-Way bill from an invoice to begin.</p>
+                      <div className="max-w-xs mx-auto space-y-6">
+                        <Truck className="w-16 h-16 text-slate-800 mx-auto opacity-50" />
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600 mb-2">No Active E-Way Bills</p>
+                          <p className="text-xs text-slate-700 font-medium mb-6">Select an invoice from your Sales list to generate a new movement bill.</p>
+                          <Link href="/dashboard/invoices">
+                            <Button variant="outline" className="rounded-xl h-10 px-6 font-black uppercase text-[9px] tracking-widest border-white/10 hover:bg-white/5 text-slate-400">View Invoices</Button>
+                          </Link>
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 ) : bills?.map((bill) => (
@@ -146,11 +153,11 @@ export default function EWayBills() {
                           <Button variant="ghost" size="icon" className="text-slate-600 hover:text-white"><MoreVertical className="w-5 h-5" /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-slate-950 border-white/10 text-white rounded-2xl p-2">
-                          <DropdownMenuItem className="focus:bg-sky-500/20 rounded-xl p-3 font-bold cursor-pointer">View PDF</DropdownMenuItem>
+                          <DropdownMenuItem className="focus:bg-sky-500/20 rounded-xl p-3 font-bold cursor-pointer text-xs">View Document</DropdownMenuItem>
                           {bill.status === 'Active' && (
                             <DropdownMenuItem 
                               onClick={() => handleCancel(bill.id, bill.billNumber)}
-                              className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold cursor-pointer"
+                              className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold cursor-pointer text-xs"
                             >
                               Cancel Bill
                             </DropdownMenuItem>
@@ -171,15 +178,15 @@ export default function EWayBills() {
               <Truck className="w-24 h-24" />
             </div>
             <div className="relative z-10 space-y-10">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Trajectory Status</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Bill Status</h3>
               <div className="space-y-6">
                 <div>
-                  <div className="text-[9px] font-black uppercase opacity-60 mb-2 tracking-widest">Active Bills</div>
+                  <div className="text-[9px] font-black uppercase opacity-60 mb-2 tracking-widest">Active E-Way Bills</div>
                   <div className="text-4xl font-black tracking-tighter">{bills?.filter(b => b.status === 'Active').length || 0}</div>
                 </div>
                 <div className="pt-6 border-t border-white/10">
                   <p className="text-[10px] font-bold text-sky-100 leading-relaxed uppercase tracking-widest">
-                    Your transport nodes are currently within legal compliance parameters.
+                    All your transport movements are currently within legal parameters.
                   </p>
                 </div>
               </div>

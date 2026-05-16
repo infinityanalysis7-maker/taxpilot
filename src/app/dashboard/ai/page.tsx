@@ -130,8 +130,8 @@ export default function AITaxAdvisor() {
     stopSpeaking();
     setMessages([]);
     toast({
-      title: "Fresh Start",
-      description: "Chat history cleared."
+      title: "Chat Reset",
+      description: "History cleared."
     });
   };
 
@@ -148,7 +148,7 @@ export default function AITaxAdvisor() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={clearChat} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest">
             <Trash2 className="w-4 h-4 mr-2" />
-            Reset
+            Reset Chat
           </Button>
         </div>
       </div>
@@ -169,7 +169,7 @@ export default function AITaxAdvisor() {
                     "How to get GST back?",
                     "Save tax on salary",
                     "What is GSTR-1?",
-                    "Tax rates for 2025"
+                    "Tax rates for 2026"
                   ].map((q, i) => (
                     <Badge 
                       key={i} 
@@ -219,7 +219,7 @@ export default function AITaxAdvisor() {
                   </div>
                   <div className="bg-slate-800/50 p-6 rounded-3xl border border-white/5 flex items-center gap-4">
                     <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Writing answer...</span>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Thinking...</span>
                   </div>
                 </div>
               </div>
@@ -248,6 +248,15 @@ export default function AITaxAdvisor() {
                 <Send className="w-6 h-6" />
               </Button>
             </div>
+            <div className="mt-4 flex justify-between items-center px-2">
+              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest flex items-center gap-2">
+                <Sparkles className="w-2.5 h-2.5" />
+                Powered by Google Gemini
+              </p>
+              <p className="text-[9px] text-slate-600 font-bold uppercase tracking-widest italic">
+                Informational purposes only. Consult a CA for legal advice.
+              </p>
+            </div>
           </div>
         </Card>
 
@@ -259,9 +268,9 @@ export default function AITaxAdvisor() {
                 Expertise
               </h3>
               <div className="text-[10px] space-y-4 text-slate-500 font-bold uppercase tracking-widest leading-relaxed">
-                <p>• GST Rules (2025)</p>
-                <p>• Income Tax Plans</p>
-                <p>• Staff Benefit Laws</p>
+                <p>• GST Rules (FY 25-26)</p>
+                <p>• Income Tax Comparison</p>
+                <p>• Staff PF/ESI Laws</p>
               </div>
             </CardContent>
           </Card>

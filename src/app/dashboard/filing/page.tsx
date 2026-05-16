@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useMemo, useState } from 'react';
@@ -9,7 +10,8 @@ import {
   Eye, 
   Building,
   Receipt,
-  AlertTriangle
+  AlertTriangle,
+  Info
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -66,12 +68,12 @@ export default function GSTFiling() {
 
   const handleFileReturn = (type: string) => {
     setIsTransmitting(true);
-    toast({ title: "Connecting to GSTN", description: `Authorizing ${type} return transmission...` });
+    toast({ title: "Connecting to GST Portal", description: `Authorizing your ${type} filing...` });
     
     setTimeout(() => {
       setIsTransmitting(false);
       logActivity(db, user!.uid, 'FILE_RETURN', { type, period: 'Current' });
-      toast({ title: "Filing Success", description: `${type} Return has been filed successfully.` });
+      toast({ title: "Return Filed Successfully", description: `Your ${type} return has been submitted.` });
     }, 2000);
   };
 
@@ -91,10 +93,10 @@ export default function GSTFiling() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase">
-            GST Filing Center
+            Tax Filing Center
           </Badge>
-          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Returns <span className="text-indigo-500">Engine</span></h1>
-          <p className="text-slate-400 text-base font-medium">Prepare GSTR-1 and GSTR-3B filings for FY {fy}.</p>
+          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Returns <span className="text-indigo-500">Center</span></h1>
+          <p className="text-slate-400 text-base font-medium">Prepare and file your GSTR-1 and GSTR-3B for FY {fy}.</p>
         </div>
       </div>
 
@@ -103,8 +105,8 @@ export default function GSTFiling() {
           <Card className="glass-card p-8">
             <div className="flex flex-row items-center justify-between mb-10">
               <div>
-                <h3 className="text-xl font-bold tracking-tight mb-1">Return Status</h3>
-                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Active Period Filing Cycle</p>
+                <h3 className="text-xl font-bold tracking-tight mb-1">Monthly Status</h3>
+                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Active Filing Cycle</p>
               </div>
               <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/10 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Action Required</Badge>
             </div>
@@ -117,20 +119,20 @@ export default function GSTFiling() {
                     <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 font-bold text-lg">R1</div>
                     <div>
                       <h4 className="font-bold text-lg text-white">GSTR-1</h4>
-                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Sales & Outward Supplies</p>
+                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Your Sales Summary</p>
                     </div>
                   </div>
                   <Badge variant="outline" className={cn(
                     "rounded-full px-4 py-1 font-bold text-[9px] tracking-widest",
                     filingStats.isReady ? "border-emerald-500/20 text-emerald-400 bg-emerald-500/5" : "border-slate-500/20 text-slate-500"
                   )}>
-                    {filingStats.isReady ? "READY" : "DATA MISSING"}
+                    {filingStats.isReady ? "READY" : "DATA NEEDED"}
                   </Badge>
                 </div>
                 <div className="space-y-3 mb-8">
                   <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest">
-                    <span className="text-slate-500">Record Integrity</span>
-                    <span className="text-white">{filingStats.isReady ? '100%' : '0%'}</span>
+                    <span className="text-slate-500">Records Status</span>
+                    <span className="text-white">{filingStats.isReady ? 'Verified' : 'Incomplete'}</span>
                   </div>
                   <Progress value={filingStats.isReady ? 100 : 0} className="h-2 bg-slate-900" />
                 </div>
@@ -139,16 +141,16 @@ export default function GSTFiling() {
                     <DialogTrigger asChild>
                       <Button variant="outline" className="flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest bg-slate-950 border-white/5">
                         <Eye className="w-3.5 h-3.5 mr-2" />
-                        Review Ledger
+                        Check Sales
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="bg-slate-950 border-white/10 text-white max-w-3xl rounded-3xl">
                       <DialogHeader>
-                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">Sales Records for Audit</DialogTitle>
+                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">Your Sales Records</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                         {filingStats.count === 0 ? (
-                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No invoices recorded in this period.</div>
+                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No invoices recorded this month.</div>
                         ) : invoices?.map((inv) => (
                           <div key={inv.id} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
@@ -157,12 +159,12 @@ export default function GSTFiling() {
                               </div>
                               <div>
                                 <div className="font-bold text-xs uppercase">{inv.clientName}</div>
-                                <div className="text-[9px] font-bold text-slate-500">ID: {inv.invoiceNumber} • {inv.date}</div>
+                                <div className="text-[9px] font-bold text-slate-500">No: {inv.invoiceNumber} • {inv.date}</div>
                               </div>
                             </div>
                             <div className="text-right">
                               <div className="font-bold text-indigo-400 text-xs">₹{inv.amount.toLocaleString()}</div>
-                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">GST: ₹{inv.gstAmount.toLocaleString()}</div>
+                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">Tax: ₹{inv.gstAmount.toLocaleString()}</div>
                             </div>
                           </div>
                         ))}
@@ -188,17 +190,17 @@ export default function GSTFiling() {
                     <div className="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-400 font-bold text-lg">3B</div>
                     <div>
                       <h4 className="font-bold text-lg text-white">GSTR-3B</h4>
-                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Monthly Summary & ITC Claim</p>
+                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Monthly Payment & Tax Credits</p>
                     </div>
                   </div>
                   <Badge variant="outline" className="rounded-full border-sky-500/20 text-sky-400 bg-sky-500/5 px-4 py-1 font-bold text-[9px] tracking-widest uppercase">
-                    {filingStats.isReady ? "COMPUTING" : "WAITING"}
+                    {filingStats.isReady ? "READY" : "WAITING"}
                   </Badge>
                 </div>
                 <div className="space-y-3 mb-8">
                   <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest">
-                    <span className="text-slate-500">ITC Reconciliation</span>
-                    <span className="text-white">{filingStats.itc > 0 ? 'Verified' : 'Pending'}</span>
+                    <span className="text-slate-500">Tax Credits (ITC)</span>
+                    <span className="text-white">{filingStats.itc > 0 ? 'Verified' : 'None Added'}</span>
                   </div>
                   <Progress value={filingStats.itc > 0 ? 100 : 20} className="h-2 bg-slate-900" />
                 </div>
@@ -207,16 +209,16 @@ export default function GSTFiling() {
                     <DialogTrigger asChild>
                       <Button variant="outline" className="flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest bg-slate-950 border-white/5">
                         <Receipt className="w-3.5 h-3.5 mr-2 text-emerald-400" />
-                        Audit ITC
+                        Check Tax Credits
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="bg-slate-950 border-white/10 text-white max-w-3xl rounded-3xl">
                       <DialogHeader>
-                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">ITC Purchase Records</DialogTitle>
+                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">Your Purchase Records</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                         {!expenses || expenses.length === 0 ? (
-                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No purchase records found. Scan receipts to claim ITC.</div>
+                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No purchase bills found. Scan receipts to get tax back.</div>
                         ) : expenses?.map((exp) => (
                           <div key={exp.id} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
@@ -230,7 +232,7 @@ export default function GSTFiling() {
                             </div>
                             <div className="text-right">
                               <div className="font-bold text-emerald-400 text-xs">₹{exp.gstAmount.toLocaleString()}</div>
-                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">Claimable Credit</div>
+                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">Tax Back</div>
                             </div>
                           </div>
                         ))}
@@ -253,21 +255,24 @@ export default function GSTFiling() {
         <div className="space-y-8">
           <Card className="bg-indigo-600/10 border border-indigo-500/20 p-8 rounded-3xl shadow-xl relative overflow-hidden group">
             <div className="relative z-10">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] mb-8 text-indigo-300">Liability Statement</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] mb-8 text-indigo-300">Liability Summary</h3>
               <div className="space-y-6">
                 <div className="flex justify-between">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gross Tax Output</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Sales Tax</span>
                   <span className="font-bold text-xl tracking-tight">₹{filingStats.totalTax.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Input Tax Credit</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tax Credit (ITC)</span>
                   <span className="font-bold text-xl tracking-tight text-sky-400">- ₹{filingStats.itc.toLocaleString()}</span>
                 </div>
                 <div className="h-px bg-white/5 my-6" />
                 <div className="flex justify-between items-center">
-                  <span className="text-base font-bold uppercase tracking-tighter">Net Tax Payable</span>
+                  <span className="text-base font-bold uppercase tracking-tighter">Amount to Pay</span>
                   <span className="text-3xl font-black text-indigo-400 tracking-tighter">₹{netPayable.toLocaleString()}</span>
                 </div>
+                {!filingStats.isReady && (
+                  <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest text-center mt-4">Add invoices to calculate exact amount</p>
+                )}
               </div>
             </div>
           </Card>
@@ -277,9 +282,9 @@ export default function GSTFiling() {
                <AlertTriangle className="w-5 h-5" />
              </div>
              <div>
-               <h4 className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-1">Due Date Alert</h4>
+               <h4 className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-1">Due Date Reminder</h4>
                <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
-                 The GSTR-1 filing deadline for the current period is the 11th of the next month.
+                 The GSTR-1 deadline is usually the 11th of the next month. Stay safe by filing early!
                </p>
              </div>
           </Card>

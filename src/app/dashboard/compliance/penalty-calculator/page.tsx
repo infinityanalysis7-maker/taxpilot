@@ -10,7 +10,8 @@ import {
   ShieldAlert,
   Calendar,
   IndianRupee,
-  Clock
+  Clock,
+  Info
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,23 +47,23 @@ export default function PenaltyCalculator() {
   return (
     <div className="max-w-4xl mx-auto space-y-10 pb-20">
       <div className="space-y-1">
-        <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/10 uppercase text-[9px] font-black tracking-widest px-3 py-1 rounded-full">Compliance Tool</Badge>
-        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Late Fee <span className="text-rose-500">Calculator</span></h1>
-        <p className="text-slate-400 text-lg">Calculate penalties and interest for delayed filings for FY 2025-26.</p>
+        <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/10 uppercase text-[9px] font-black tracking-widest px-3 py-1 rounded-full">Late Fee Tool</Badge>
+        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Penalty <span className="text-rose-500">Calculator</span></h1>
+        <p className="text-slate-400 text-lg">Calculate fines and interest for late government filings for FY 2025-26.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2 glass-card p-10 border-white/[0.05]">
           <div className="space-y-8">
             <div className="space-y-4">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Select Filing Type</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Select What You Are Filing</Label>
               <Select value={returnType} onValueChange={setReturnType}>
                 <SelectTrigger className="bg-slate-950 border-white/5 h-14 rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-900 border-white/10 text-white rounded-2xl">
-                  <SelectItem value="GSTR-1">GSTR-1 (Sales)</SelectItem>
-                  <SelectItem value="GSTR-3B">GSTR-3B (Summary)</SelectItem>
+                  <SelectItem value="GSTR-1">GSTR-1 (Monthly Sales)</SelectItem>
+                  <SelectItem value="GSTR-3B">GSTR-3B (Tax Payment)</SelectItem>
                   <SelectItem value="ITR">Income Tax Return (ITR)</SelectItem>
                 </SelectContent>
               </Select>
@@ -80,7 +81,7 @@ export default function PenaltyCalculator() {
             </div>
 
             <div className="space-y-4">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Tax Liability (Amount Due)</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Tax Amount Due</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
                 <Input 
@@ -91,7 +92,7 @@ export default function PenaltyCalculator() {
                   className="pl-12 bg-slate-950 border-white/5 h-14 rounded-xl font-bold"
                 />
               </div>
-              <p className="text-[9px] text-slate-600 font-bold uppercase">Interest is calculated only if tax liability is greater than zero.</p>
+              <p className="text-[9px] text-slate-600 font-bold uppercase">Interest is only charged if you had tax to pay.</p>
             </div>
           </div>
         </Card>
@@ -102,12 +103,12 @@ export default function PenaltyCalculator() {
                <ShieldAlert className="w-24 h-24" />
              </div>
              <div className="relative z-10 space-y-10 text-white">
-                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 text-center">Summary Breakdown</h3>
+                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 text-center">Your Summary</h3>
                 
                 {!results ? (
                   <div className="text-center py-10 opacity-60">
                     <Calculator className="w-12 h-12 mx-auto mb-4" />
-                    <p className="text-[10px] font-black uppercase tracking-widest">Enter dates to compute</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest">Enter dates above</p>
                   </div>
                 ) : (
                   <div className="space-y-6">
@@ -125,12 +126,12 @@ export default function PenaltyCalculator() {
                     </div>
                     <div className="h-px bg-white/20" />
                     <div className="text-center">
-                      <div className="text-[9px] font-black uppercase opacity-60 tracking-widest mb-2">Total Payable Penalty</div>
+                      <div className="text-[9px] font-black uppercase opacity-60 tracking-widest mb-2">Total Fine to Pay</div>
                       <div className="text-5xl font-black tracking-tighter">₹{results.total.toLocaleString()}</div>
                     </div>
                     <a href="https://services.gst.gov.in/services/login" target="_blank" rel="noreferrer">
                       <Button className="w-full h-14 bg-white text-rose-600 hover:bg-slate-100 rounded-2xl font-black uppercase text-[10px] tracking-widest mt-4">
-                        File Now to Stop Penalty
+                        File Now to Stop Fines
                         <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                     </a>
@@ -142,7 +143,7 @@ export default function PenaltyCalculator() {
           <Card className="glass-card p-8 border-white/[0.05]">
             <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-6 flex items-center gap-2">
               <Clock className="w-3 h-3" />
-              Statutory Deadlines
+              Standard Deadlines
             </h3>
             <div className="space-y-4">
               <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest">
@@ -159,6 +160,13 @@ export default function PenaltyCalculator() {
               </div>
             </div>
           </Card>
+          
+          <div className="flex items-start gap-3 p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+            <p className="text-[9px] text-slate-500 font-bold uppercase leading-relaxed tracking-wider">
+              Note: This calculator uses standard GST rules. Individual state rules or special tax slabs may vary.
+            </p>
+          </div>
         </div>
       </div>
     </div>

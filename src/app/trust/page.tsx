@@ -25,7 +25,7 @@ export default function TrustPage() {
           </div>
           <h1 className="text-6xl lg:text-8xl font-black tracking-tighter leading-none">Your Data. <br /> <span className="text-indigo-500">Zero Compromise.</span></h1>
           <p className="text-xl text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed">
-            In the tax and finance industry, trust is the only currency that matters. Here is exactly how we protect your business node.
+            In the tax and finance industry, trust is the only currency that matters. Here is exactly how we protect your business data.
           </p>
         </section>
 
@@ -33,25 +33,25 @@ export default function TrustPage() {
           {[
             {
               title: "We Never Sell Data",
-              desc: "TaxPilot is a subscription software service, not an ad platform. We pledge never to sell, rent, or share your financial data with third-party brokers.",
+              desc: "TaxPilot is a software tool, not an advertising platform. We pledge never to sell or share your financial data with third-party brokers.",
               icon: EyeOff,
               color: "emerald"
             },
             {
               title: "Stored in India",
-              desc: "All statutory records are stored in Firebase's asia-south1 (Mumbai) region, ensuring compliance with Indian data localization guidelines.",
+              desc: "All your tax records are stored in Google's secure Mumbai data centers, ensuring your information stays within the country.",
               icon: Database,
               color: "indigo"
             },
             {
               title: "AES-256 Encryption",
-              desc: "Every invoice, payroll record, and activity log is encrypted at rest using industry-standard protocols, protected by Google Cloud infrastructure.",
+              desc: "Every invoice and payroll record is encrypted using industry-standard protocols, the same security level used by global banks.",
               icon: Lock,
               color: "sky"
             },
             {
-              title: "Delete Means Delete",
-              desc: "When you delete a record or your account, we trigger a cascade deletion from our primary database immediately. We don't hide data.",
+              title: "Full Data Ownership",
+              desc: "You own your data. If you choose to delete your account, every record is wiped from our primary database immediately.",
               icon: Trash2,
               color: "rose"
             }
@@ -74,13 +74,13 @@ export default function TrustPage() {
             <h2 className="text-4xl lg:text-6xl font-black tracking-tighter">The TaxPilot <br /> Security Promise</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               <ul className="space-y-4 text-[10px] font-black uppercase tracking-[0.2em]">
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> Multi-Tenant Isolation</li>
+                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> Secure Data Isolation</li>
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> End-to-End SSL/TLS</li>
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> SOC 2 Compatible Core</li>
               </ul>
               <ul className="space-y-4 text-[10px] font-black uppercase tracking-[0.2em]">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> ISO 27001 Infrastructure</li>
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> Regular Security Audits</li>
+                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> Periodic Security Audits</li>
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4" /> 99.9% Uptime SLA</li>
               </ul>
             </div>
