@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -19,7 +18,8 @@ import {
   TrendingUp,
   Info,
   Wifi,
-  WifiOff
+  WifiOff,
+  ArrowRight
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,15 +39,17 @@ export default function DashboardHome() {
 
   useEffect(() => {
     setMounted(true);
-    setIsOnline(navigator.onLine);
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
+    if (typeof window !== 'undefined') {
+      setIsOnline(navigator.onLine);
+      const handleOnline = () => setIsOnline(true);
+      const handleOffline = () => setIsOnline(false);
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+      return () => {
+        window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
+      };
+    }
   }, []);
 
   const invoicesQuery = useMemoFirebase(() => {
@@ -153,7 +155,7 @@ export default function DashboardHome() {
             <span className="font-bold uppercase text-[10px] tracking-widest text-slate-300">Bank-Grade Protection</span>
           </div>
           <Link href="/dashboard/invoices/new">
-            <Button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-6 h-12 font-bold transition-all shadow-lg shadow-indigo-600/20 text-xs uppercase tracking-widest">
+            <Button className="bg-indigo-600 hover:bg-indigo-50 text-white rounded-xl px-6 h-12 font-bold transition-all shadow-lg shadow-indigo-600/20 text-xs uppercase tracking-widest">
               Transmit Bill
             </Button>
           </Link>
@@ -254,7 +256,7 @@ export default function DashboardHome() {
                 )}
               </div>
               <Link href="/dashboard/ai" className="block pt-6 border-t border-white/5">
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest h-12 shadow-xl shadow-indigo-900/30">
+                <Button className="w-full bg-indigo-600 hover:bg-indigo-50 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest h-12 shadow-xl shadow-indigo-900/30">
                   Ask AI Advisor
                 </Button>
               </Link>
