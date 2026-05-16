@@ -12,9 +12,22 @@
         "businessName": { "type": "string" },
         "gstin": { "type": "string" },
         "phone": { "type": "string" },
-        "website": { "type": "string" }
+        "website": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Staff", "Client"] }
       },
       "required": ["uid", "email"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Audit trail for system actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "metadata": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "timestamp"]
     },
     "Invoice": {
       "title": "GST Invoice",
@@ -26,28 +39,14 @@
         "date": { "type": "string", "format": "date" },
         "amount": { "type": "number" },
         "gstAmount": { "type": "number" },
+        "gstRate": { "type": "number" },
+        "hsnCode": { "type": "string" },
         "status": { "type": "string", "enum": ["Paid", "Overdue", "Sent", "Draft"] },
         "clientGstin": { "type": "string" },
+        "description": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["invoiceNumber", "clientName", "amount", "status"]
-    },
-    "EWayBill": {
-      "title": "E-Way Bill",
-      "description": "Electronic way bill for movement of goods.",
-      "type": "object",
-      "properties": {
-        "billNumber": { "type": "string" },
-        "invoiceId": { "type": "string" },
-        "transporterId": { "type": "string" },
-        "vehicleNumber": { "type": "string" },
-        "fromAddress": { "type": "string" },
-        "toAddress": { "type": "string" },
-        "expiryDate": { "type": "string", "format": "date-time" },
-        "status": { "type": "string", "enum": ["Active", "Expired", "Cancelled"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["billNumber", "invoiceId", "vehicleNumber", "expiryDate"]
     },
     "Expense": {
       "title": "Business Expense",
@@ -64,75 +63,6 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["merchantName", "totalAmount", "date"]
-    },
-    "TaxNote": {
-      "title": "Tax Note",
-      "description": "A saved AI-generated tax advice segment.",
-      "type": "object",
-      "properties": {
-        "question": { "type": "string" },
-        "answer": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["question", "answer", "createdAt"]
-    },
-    "TaxComputation": {
-      "title": "Tax Computation",
-      "description": "A saved ITR calculation for a financial year.",
-      "type": "object",
-      "properties": {
-        "financialYear": { "type": "string" },
-        "income": { "type": "number" },
-        "deductions": { "type": "number" },
-        "hra": { "type": "number" },
-        "oldTax": { "type": "number" },
-        "newTax": { "type": "number" },
-        "recommendedRegime": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["financialYear", "income", "oldTax", "newTax"]
-    },
-    "PayrollRecord": {
-      "title": "Payroll Record",
-      "description": "Monthly employee contribution record for EPF/ESI.",
-      "type": "object",
-      "properties": {
-        "month": { "type": "string" },
-        "employeeCount": { "type": "number" },
-        "totalWages": { "type": "number" },
-        "epfContribution": { "type": "number" },
-        "esiContribution": { "type": "number" },
-        "status": { "type": "string", "enum": ["Paid", "Pending"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["month", "totalWages", "status"]
-    },
-    "Client": {
-      "title": "Business Client",
-      "description": "A business client managed by a Chartered Accountant.",
-      "type": "object",
-      "properties": {
-        "name": { "type": "string" },
-        "gstin": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "type": { "type": "string", "enum": ["Proprietorship", "Pvt Ltd", "LLP"] },
-        "complianceStatus": { "type": "string", "enum": ["Healthy", "Warning", "Critical"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "email", "type"]
-    },
-    "ComplianceEvent": {
-      "title": "Compliance Event",
-      "description": "A custom or system-generated tax deadline.",
-      "type": "object",
-      "properties": {
-        "title": { "type": "string" },
-        "date": { "type": "string", "format": "date" },
-        "type": { "type": "string" },
-        "status": { "type": "string", "enum": ["Pending", "Filed"] },
-        "color": { "type": "string" }
-      },
-      "required": ["title", "date", "status"]
     }
   },
   "auth": {
@@ -143,37 +73,17 @@
       "schema": "#/backend/entities/UserProfile",
       "description": "User profile data."
     },
+    "/users/{userId}/activityLog/{logId}": {
+      "schema": "#/backend/entities/ActivityLog",
+      "description": "Audit trail for user actions."
+    },
     "/users/{userId}/invoices/{invoiceId}": {
       "schema": "#/backend/entities/Invoice",
-      "description": "Collection of GST invoices for a specific user."
-    },
-    "/users/{userId}/ewaybills/{billId}": {
-      "schema": "#/backend/entities/EWayBill",
-      "description": "Collection of logistics E-Way bills."
+      "description": "GST invoices."
     },
     "/users/{userId}/expenses/{expenseId}": {
       "schema": "#/backend/entities/Expense",
-      "description": "Input Tax Credit expense records."
-    },
-    "/users/{userId}/taxNotes/{noteId}": {
-      "schema": "#/backend/entities/TaxNote",
-      "description": "Collection of saved AI tax guidance for a specific user."
-    },
-    "/users/{userId}/computations/{compId}": {
-      "schema": "#/backend/entities/TaxComputation",
-      "description": "Saved tax planning records."
-    },
-    "/users/{userId}/payroll/{payrollId}": {
-      "schema": "#/backend/entities/PayrollRecord",
-      "description": "Collection of monthly payroll records."
-    },
-    "/users/{userId}/clients/{clientId}": {
-      "schema": "#/backend/entities/Client",
-      "description": "Portfolio of clients managed by this professional user."
-    },
-    "/users/{userId}/events/{eventId}": {
-      "schema": "#/backend/entities/ComplianceEvent",
-      "description": "Custom user deadlines and events."
+      "description": "Purchase receipts for ITC."
     }
   }
 }
