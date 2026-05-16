@@ -23,7 +23,7 @@
     --border: 230 30% 15%;
     --input: 230 30% 15%;
     --ring: 250 95% 70%;
-    --radius: 1.25rem;
+    --radius: 1rem;
   }
 }
 
@@ -42,6 +42,7 @@
   overflow: hidden;
 }
 
+/* Grounded background effects - 50% intensity reduction */
 .dreamy-bg::before {
   content: "";
   position: absolute;
@@ -49,62 +50,37 @@
   left: -10%;
   width: 40%;
   height: 40%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
-  filter: blur(100px);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+  filter: blur(80px);
   animation: float 20s infinite alternate;
 }
 
-.dreamy-bg::after {
-  content: "";
-  position: absolute;
-  bottom: -10%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
-  filter: blur(120px);
-  animation: float 25s infinite alternate-reverse;
-}
-
 .glass-card {
-  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[0_8px_32px_0_rgba(0,0,0,0.4)];
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+  @apply bg-white/[0.02] backdrop-blur-xl border border-white/[0.06] shadow-[0_4px_24px_0_rgba(0,0,0,0.4)];
+  transition: all 0.3s ease;
 }
 
 .glass-card:hover {
-  @apply border-white/[0.15] scale-[1.01];
-}
-
-.neo-3d {
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
-  transition: transform 0.5s ease;
-}
-
-.neo-3d:hover {
-  transform: perspective(1000px) rotateX(2deg) rotateY(1deg);
+  @apply border-white/[0.12] bg-white/[0.03];
 }
 
 .glow-text {
-  text-shadow: 0 0 20px rgba(129, 140, 248, 0.4);
+  text-shadow: 0 0 15px rgba(129, 140, 248, 0.3);
 }
 
 @keyframes float {
   0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(100px, 50px) scale(1.1); }
+  100% { transform: translate(50px, 25px) scale(1.05); }
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+  width: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full;
+  @apply bg-white/5 rounded-full;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  @apply bg-white/20;
+  @apply bg-white/10;
 }

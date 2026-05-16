@@ -12,8 +12,8 @@ import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
 /**
- * PRODUCTION-GRADE HOOK
- * Safely listens to a collection and handles loading/error states.
+ * PRODUCTION-GRADE COLLECTION LISTENER
+ * Prevents race conditions and handles permission errors gracefully.
  */
 export function useCollection<T = DocumentData>(query: Query<T> | null) {
   const [data, setData] = useState<T[] | null>(null);
@@ -21,8 +21,8 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
   const [error, setError] = useState<FirestoreError | null>(null);
 
   useEffect(() => {
-    // If the query is null, we are likely waiting for authentication (user.uid)
-    // We stay in the loading state to prevent flickering "No Data" UI.
+    // If the query is null, the user is likely not authenticated yet.
+    // We stay in the loading state to prevent UI flickering.
     if (!query) {
       setLoading(true);
       return;
@@ -40,14 +40,15 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
         setLoading(false);
       },
       async (serverError: FirestoreError) => {
-        // Create contextual error for the Firebase Error Listener
-        const permissionError = new FirestorePermissionError({
-          path: (query as any)._query?.path?.toString() || 'unknown',
-          operation: 'list',
-        });
-        
-        // Emit for the dev overlay/central handler
-        errorEmitter.emit('permission-error', permissionError);
+        // Emit contextual error for specialized handling
+        // Do not spam the standard console.error during initialization race conditions
+        if (serverError.code === 'permission-denied') {
+          const permissionError = new FirestorePermissionError({
+            path: (query as any)._query?.path?.toString() || 'unknown',
+            operation: 'list',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        }
         
         setError(serverError);
         setLoading(false);

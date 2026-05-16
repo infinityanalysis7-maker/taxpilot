@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -12,10 +11,11 @@ import {
   CheckCircle2,
   ExternalLink,
   Database,
-  Users as UsersIcon
+  Users as UsersIcon,
+  ShieldAlert
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -67,7 +67,7 @@ export default function SettingsPage() {
     const validation = UserProfileSchema.safeParse(formData);
     if (!validation.success) {
       toast({
-        title: "Validation Error",
+        title: "Validation Failed",
         description: validation.error.errors[0].message,
         variant: "destructive"
       });
@@ -81,8 +81,8 @@ export default function SettingsPage() {
     setTimeout(() => {
       setIsSaving(false);
       toast({
-        title: "Profile Transmitted",
-        description: "Your business identity has been updated across the network."
+        title: "Records Updated",
+        description: "Your organization profile has been synchronized successfully."
       });
     }, 500);
   };
@@ -90,92 +90,95 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-10 h-10 animate-spin text-indigo-400" />
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Decrypting Identity Node...</p>
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-400" />
+        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Accessing secure profile...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12 pb-20">
+    <div className="max-w-5xl mx-auto space-y-12 pb-20">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">Identity <span className="text-indigo-500">Node</span></h1>
-          <p className="text-slate-400 mt-2">Configure your statutory business profile for the mission.</p>
+        <div className="space-y-1">
+          <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase">
+            Profile Node
+          </Badge>
+          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Entity <span className="text-indigo-500">Settings</span></h1>
+          <p className="text-slate-400 text-base font-medium">Manage your statutory identification and contact records.</p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-black uppercase tracking-widest text-indigo-400">
-          <CheckCircle2 className="w-3 h-3" />
-          SECURE ENCRYPTION
+        <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/5 border border-emerald-500/10 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          Secure Transmission
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           <form onSubmit={handleSave} className="space-y-8">
-            <Card className="glass-card p-10 neo-3d border-white/[0.05]">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 mb-10 flex items-center gap-2">
+            <Card className="glass-card p-10">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-400 mb-10 flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
-                Corporate Matrix
+                Organization Records
               </h3>
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Registered Business Name</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Legal Business Name</Label>
                   <Input 
                     value={formData.businessName}
                     onChange={(e) => setFormData({...formData, businessName: e.target.value})}
-                    placeholder="e.g. Acme Solutions Pvt Ltd"
-                    className="bg-slate-950 border-white/10 rounded-xl h-14"
+                    placeholder="e.g. Acme Services Private Limited"
+                    className="bg-slate-950 border-white/5 rounded-xl h-14 font-medium"
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Primary GSTIN</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Primary GSTIN</Label>
                   <Input 
                     value={formData.gstin}
                     onChange={(e) => setFormData({...formData, gstin: e.target.value})}
                     placeholder="e.g. 29AAAAA0000A1Z5"
-                    className="bg-slate-950 border-white/10 rounded-xl h-14 font-mono uppercase tracking-widest"
+                    className="bg-slate-950 border-white/5 rounded-xl h-14 font-mono uppercase tracking-widest"
                   />
                 </div>
               </div>
             </Card>
 
-            <Card className="glass-card p-10 neo-3d border-white/[0.05]">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 mb-10 flex items-center gap-2">
+            <Card className="glass-card p-10">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-400 mb-10 flex items-center gap-2">
                 <Smartphone className="w-4 h-4" />
-                Communication Array
+                Communication Channels
               </h3>
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Public Email</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Authorized Email</Label>
                     <Input 
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      placeholder="billing@company.com"
-                      className="bg-slate-950 border-white/10 rounded-xl h-14"
+                      placeholder="accounts@company.in"
+                      className="bg-slate-950 border-white/5 rounded-xl h-14"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Direct Phone</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Direct Contact</Label>
                     <Input 
                       value={formData.phone}
                       onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                      placeholder="+91 98765 43210"
-                      className="bg-slate-950 border-white/10 rounded-xl h-14"
+                      placeholder="+91 99999 99999"
+                      className="bg-slate-950 border-white/5 rounded-xl h-14"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Digital Terminal (Website)</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Web Dashboard (Optional)</Label>
                   <div className="relative">
-                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
                     <Input 
                       value={formData.website}
                       onChange={(e) => setFormData({...formData, website: e.target.value})}
-                      placeholder="www.company.com"
-                      className="pl-12 bg-slate-950 border-white/10 rounded-xl h-14"
+                      placeholder="www.company.in"
+                      className="pl-12 bg-slate-950 border-white/5 rounded-xl h-14"
                     />
                   </div>
                 </div>
@@ -185,54 +188,54 @@ export default function SettingsPage() {
             <Button 
               type="submit"
               disabled={isSaving}
-              className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl"
+              className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-xl shadow-indigo-600/20"
             >
-              {isSaving ? <Loader2 className="animate-spin" /> : <Save className="w-4 h-4 mr-3" />}
-              Sync Profile Node
+              {isSaving ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-3" />}
+              Synchronize Profile
             </Button>
           </form>
         </div>
 
         <div className="space-y-8">
-          <Card className="bg-indigo-600 p-10 rounded-[40px] shadow-2xl border-none relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-24 h-24" />
+          <Card className="bg-indigo-600/10 border border-indigo-500/20 p-8 rounded-3xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform">
+              <ShieldAlert className="w-20 h-20" />
             </div>
-            <div className="relative z-10 space-y-10">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Node Authorization</h3>
+            <div className="relative z-10 space-y-8">
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-300">Authorization Status</h3>
               <div className="space-y-4">
-                <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
-                  <div className="text-[9px] font-black uppercase opacity-60 mb-2">Account Grade</div>
-                  <div className="text-2xl font-black">Enterprise S-Level</div>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <div className="text-[9px] font-bold uppercase text-slate-400 mb-1">Access Grade</div>
+                  <div className="text-xl font-bold text-white tracking-tight">Enterprise Level</div>
                 </div>
               </div>
-              <p className="text-[10px] font-bold text-indigo-100 leading-relaxed uppercase tracking-widest">
-                All data is encrypted and isolated via Firebase Multi-Tenant Protocol.
+              <p className="text-[10px] font-medium text-slate-400 leading-relaxed">
+                All records are isolated and protected via enterprise-grade cloud security protocols.
               </p>
             </div>
           </Card>
 
-          <Card className="glass-card p-10 rounded-[40px] border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8 flex items-center gap-3">
+          <Card className="glass-card p-8 rounded-3xl border-white/5">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-8 flex items-center gap-2">
               <Database className="w-4 h-4 text-emerald-500" />
-              Admin Console
+              Administrative
             </h3>
-            <div className="space-y-6">
-              <p className="text-[10px] font-bold text-slate-400 leading-relaxed uppercase tracking-widest">
-                To manage all users and raw database records, visit your project headquarters.
+            <div className="space-y-5">
+              <p className="text-[10px] font-medium text-slate-500 leading-relaxed uppercase tracking-wider">
+                Access the central records console for raw data management.
               </p>
-              <div className="space-y-3">
-                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group">
+              <div className="space-y-2">
+                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition-colors group">
                   <div className="flex items-center gap-3">
                     <UsersIcon className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">User List</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300">Identity List</span>
                   </div>
                   <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-white transition-colors" />
                 </a>
-                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group">
+                <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition-colors group">
                   <div className="flex items-center gap-3">
                     <Database className="w-4 h-4 text-sky-400" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Raw Database</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300">Master Database</span>
                   </div>
                   <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-white transition-colors" />
                 </a>

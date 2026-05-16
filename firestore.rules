@@ -11,17 +11,17 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Secure user-scoped data access
+    // Secure user-scoped data access (Multi-tenant isolation)
     match /users/{userId} {
       allow read, write: if isOwner(userId);
       
-      // Deep match for all subcollections (invoices, expenses, etc.)
+      // Deep match for all subcollections (invoices, expenses, activity, etc.)
       match /{allPaths=**} {
         allow read, write: if isOwner(userId);
       }
     }
     
-    // Default deny
+    // Default deny: Zero-trust architecture
     match /{document=**} {
       allow read, write: if false;
     }

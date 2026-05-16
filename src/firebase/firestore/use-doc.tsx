@@ -12,8 +12,8 @@ import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
 /**
- * PRODUCTION-GRADE HOOK
- * Safely listens to a single document and handles loading/error states.
+ * PRODUCTION-GRADE DOCUMENT LISTENER
+ * Safely manages single-document subscriptions with error boundaries.
  */
 export function useDoc<T = DocumentData>(ref: DocumentReference<T> | null) {
   const [data, setData] = useState<T | null>(null);
@@ -21,7 +21,6 @@ export function useDoc<T = DocumentData>(ref: DocumentReference<T> | null) {
   const [error, setError] = useState<FirestoreError | null>(null);
 
   useEffect(() => {
-    // Wait for the reference to be provided (usually waiting for user.uid)
     if (!ref) {
       setLoading(true);
       return;
@@ -35,12 +34,14 @@ export function useDoc<T = DocumentData>(ref: DocumentReference<T> | null) {
         setLoading(false);
       },
       async (serverError: FirestoreError) => {
-        const permissionError = new FirestorePermissionError({
-          path: ref.path,
-          operation: 'get',
-        });
+        if (serverError.code === 'permission-denied') {
+          const permissionError = new FirestorePermissionError({
+            path: ref.path,
+            operation: 'get',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        }
         
-        errorEmitter.emit('permission-error', permissionError);
         setError(serverError);
         setLoading(false);
       }

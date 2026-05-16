@@ -1,19 +1,15 @@
-
 "use client"
 
 import React, { useMemo, useState } from 'react';
 import { 
   Send, 
   FileCheck, 
-  AlertCircle, 
-  Clock, 
-  CheckCircle2, 
   Loader2, 
   ArrowRight, 
   Eye, 
   Building,
   Receipt,
-  Sparkles
+  AlertTriangle
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,7 +25,7 @@ import {
 import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
-import { cn } from '@/lib/utils';
+import { cn, getFinancialYear } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { logActivity } from '@/services/activity-service';
 
@@ -37,6 +33,7 @@ export default function GSTFiling() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const fy = getFinancialYear();
   const [isTransmitting, setIsTransmitting] = useState(false);
 
   const invoicesQuery = useMemoFirebase(() => {
@@ -69,23 +66,20 @@ export default function GSTFiling() {
 
   const handleFileReturn = (type: string) => {
     setIsTransmitting(true);
-    toast({ title: "Initiating Transmission", description: `Authorizing ${type} payload with GSTN...` });
+    toast({ title: "Connecting to GSTN", description: `Authorizing ${type} return transmission...` });
     
     setTimeout(() => {
       setIsTransmitting(false);
-      logActivity(db, user!.uid, 'FILE_RETURN', { type, period: 'Oct 2024' });
-      toast({ title: "Transmission Success", description: `${type} Return has been filed successfully.` });
+      logActivity(db, user!.uid, 'FILE_RETURN', { type, period: 'Current' });
+      toast({ title: "Filing Success", description: `${type} Return has been filed successfully.` });
     }, 2000);
   };
 
   if (loadingInvoices || loadingExpenses) {
     return (
       <div className="h-[60vh] flex flex-col items-center justify-center space-y-6">
-        <div className="relative">
-          <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
-          <Loader2 className="w-12 h-12 text-indigo-400 animate-spin relative z-10" />
-        </div>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 animate-pulse">Decrypting Tax Nodes...</p>
+        <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
+        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 animate-pulse">Syncing Tax Records...</p>
       </div>
     );
   }
@@ -95,80 +89,80 @@ export default function GSTFiling() {
   return (
     <div className="space-y-10 pb-20">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
-            GST Center
+        <div className="space-y-1">
+          <Badge variant="outline" className="bg-indigo-500/5 text-indigo-400 border-indigo-500/10 rounded-full px-3 py-0.5 text-[10px] font-bold tracking-wider uppercase">
+            GST Filing Center
           </Badge>
-          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">Filing <span className="text-indigo-500">Engine</span></h1>
-          <p className="text-slate-400 mt-2 text-lg">Prepare and file your GSTR-1 and GSTR-3B returns with precision.</p>
+          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter text-white">Returns <span className="text-indigo-500">Engine</span></h1>
+          <p className="text-slate-400 text-base font-medium">Prepare GSTR-1 and GSTR-3B filings for FY {fy}.</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="glass-card p-10 neo-3d border-white/[0.05]">
+          <Card className="glass-card p-8">
             <div className="flex flex-row items-center justify-between mb-10">
               <div>
-                <h3 className="text-2xl font-black tracking-tight mb-1">Return Trajectory</h3>
-                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Period: October 2024</p>
+                <h3 className="text-xl font-bold tracking-tight mb-1">Return Status</h3>
+                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Active Period Filing Cycle</p>
               </div>
-              <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20 px-5 py-2 rounded-full text-[10px] font-black tracking-widest uppercase">DUE IN 12 DAYS</Badge>
+              <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/10 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Action Required</Badge>
             </div>
             
             <div className="space-y-8">
               {/* GSTR-1 */}
-              <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5 group hover:border-indigo-500/30 transition-all">
-                <div className="flex justify-between items-start mb-8">
-                  <div className="flex gap-6">
-                    <div className="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-400 font-black text-2xl shadow-inner">R1</div>
+              <div className="p-6 rounded-2xl bg-white/[0.01] border border-white/5 group hover:border-indigo-500/20 transition-all">
+                <div className="flex justify-between items-start mb-6">
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 font-bold text-lg">R1</div>
                     <div>
-                      <h4 className="font-black text-xl text-white">GSTR-1</h4>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Outward Supplies Detail</p>
+                      <h4 className="font-bold text-lg text-white">GSTR-1</h4>
+                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Sales & Outward Supplies</p>
                     </div>
                   </div>
-                  <Badge className={cn(
-                    "rounded-full px-5 py-2 font-black text-[10px] tracking-widest",
-                    filingStats.isReady ? "border-emerald-500/30 text-emerald-400 bg-emerald-500/10" : "border-slate-500/30 text-slate-500 bg-slate-500/10"
+                  <Badge variant="outline" className={cn(
+                    "rounded-full px-4 py-1 font-bold text-[9px] tracking-widest",
+                    filingStats.isReady ? "border-emerald-500/20 text-emerald-400 bg-emerald-500/5" : "border-slate-500/20 text-slate-500"
                   )}>
-                    {filingStats.isReady ? "READY" : "NO DATA"}
+                    {filingStats.isReady ? "READY" : "DATA MISSING"}
                   </Badge>
                 </div>
-                <div className="space-y-4 mb-10">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                    <span className="text-slate-500">Verification Integrity</span>
+                <div className="space-y-3 mb-8">
+                  <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest">
+                    <span className="text-slate-500">Record Integrity</span>
                     <span className="text-white">{filingStats.isReady ? '100%' : '0%'}</span>
                   </div>
-                  <Progress value={filingStats.isReady ? 100 : 0} className="h-3 bg-slate-800" />
+                  <Progress value={filingStats.isReady ? 100 : 0} className="h-2 bg-slate-900" />
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" className="glass-card flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest">
-                        <Eye className="w-4 h-4 mr-3" />
-                        Audit Sales
+                      <Button variant="outline" className="flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest bg-slate-950 border-white/5">
+                        <Eye className="w-3.5 h-3.5 mr-2" />
+                        Review Ledger
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-slate-950 border-white/10 text-white max-w-4xl max-h-[80vh] overflow-y-auto rounded-[40px]">
+                    <DialogContent className="bg-slate-950 border-white/10 text-white max-w-3xl rounded-3xl">
                       <DialogHeader>
-                        <DialogTitle className="text-2xl font-black tracking-tighter uppercase mb-6">Sales Audit Matrix</DialogTitle>
+                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">Sales Records for Audit</DialogTitle>
                       </DialogHeader>
-                      <div className="space-y-4">
+                      <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                         {filingStats.count === 0 ? (
-                          <div className="text-center py-20 text-slate-600 font-bold uppercase tracking-widest text-xs">No invoices detected in this orbit.</div>
+                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No invoices recorded in this period.</div>
                         ) : invoices?.map((inv) => (
-                          <div key={inv.id} className="p-5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between">
+                          <div key={inv.id} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
-                              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
-                                <Building className="w-5 h-5" />
+                              <div className="w-10 h-10 rounded-lg bg-indigo-500/5 flex items-center justify-center text-indigo-400">
+                                <Building className="w-4 h-4" />
                               </div>
                               <div>
-                                <div className="font-black text-sm uppercase">{inv.clientName}</div>
-                                <div className="text-[10px] font-mono text-slate-500">INV: {inv.invoiceNumber} • {inv.date}</div>
+                                <div className="font-bold text-xs uppercase">{inv.clientName}</div>
+                                <div className="text-[9px] font-bold text-slate-500">ID: {inv.invoiceNumber} • {inv.date}</div>
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="font-black text-indigo-400 text-sm">₹{inv.amount.toLocaleString()}</div>
-                              <div className="text-[10px] font-bold text-slate-500 uppercase">GST: ₹{inv.gstAmount.toLocaleString()}</div>
+                              <div className="font-bold text-indigo-400 text-xs">₹{inv.amount.toLocaleString()}</div>
+                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">GST: ₹{inv.gstAmount.toLocaleString()}</div>
                             </div>
                           </div>
                         ))}
@@ -179,64 +173,64 @@ export default function GSTFiling() {
                   <Button 
                     disabled={!filingStats.isReady || isTransmitting} 
                     onClick={() => handleFileReturn('GSTR-1')}
-                    className="bg-indigo-500 hover:bg-indigo-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-500/20"
+                    className="bg-indigo-600 hover:bg-indigo-500 text-white flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest"
                   >
-                    {isTransmitting ? <Loader2 className="animate-spin" /> : "Submit GSTR-1"}
-                    {!isTransmitting && <ArrowRight className="w-4 h-4 ml-3" />}
+                    {isTransmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Return"}
+                    {!isTransmitting && <ArrowRight className="w-3.5 h-3.5 ml-2" />}
                   </Button>
                 </div>
               </div>
 
               {/* GSTR-3B */}
-              <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5">
-                <div className="flex justify-between items-start mb-8">
-                  <div className="flex gap-6">
-                    <div className="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center text-sky-400 font-black text-2xl shadow-inner">3B</div>
+              <div className="p-6 rounded-2xl bg-white/[0.01] border border-white/5">
+                <div className="flex justify-between items-start mb-6">
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-400 font-bold text-lg">3B</div>
                     <div>
-                      <h4 className="font-black text-xl text-white">GSTR-3B</h4>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Summary & ITC Reconciliation</p>
+                      <h4 className="font-bold text-lg text-white">GSTR-3B</h4>
+                      <p className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Monthly Summary & ITC Claim</p>
                     </div>
                   </div>
-                  <Badge className="rounded-full border-sky-500/30 text-sky-400 bg-sky-500/10 px-5 py-2 font-black text-[10px] tracking-widest uppercase">
+                  <Badge variant="outline" className="rounded-full border-sky-500/20 text-sky-400 bg-sky-500/5 px-4 py-1 font-bold text-[9px] tracking-widest uppercase">
                     {filingStats.isReady ? "COMPUTING" : "WAITING"}
                   </Badge>
                 </div>
-                <div className="space-y-4 mb-10">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                    <span className="text-slate-500">ITC Recon Sync</span>
-                    <span className="text-white">{filingStats.itc > 0 ? '100%' : '0%'}</span>
+                <div className="space-y-3 mb-8">
+                  <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest">
+                    <span className="text-slate-500">ITC Reconciliation</span>
+                    <span className="text-white">{filingStats.itc > 0 ? 'Verified' : 'Pending'}</span>
                   </div>
-                  <Progress value={filingStats.itc > 0 ? 100 : 0} className="h-3 bg-slate-800" />
+                  <Progress value={filingStats.itc > 0 ? 100 : 20} className="h-2 bg-slate-900" />
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" className="glass-card flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest">
-                        <Receipt className="w-4 h-4 mr-3 text-emerald-400" />
-                        Audit ITC Nodes
+                      <Button variant="outline" className="flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest bg-slate-950 border-white/5">
+                        <Receipt className="w-3.5 h-3.5 mr-2 text-emerald-400" />
+                        Audit ITC
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-slate-950 border-white/10 text-white max-w-4xl max-h-[80vh] overflow-y-auto rounded-[40px]">
+                    <DialogContent className="bg-slate-950 border-white/10 text-white max-w-3xl rounded-3xl">
                       <DialogHeader>
-                        <DialogTitle className="text-2xl font-black tracking-tighter uppercase mb-6">Input Tax Credit Audit</DialogTitle>
+                        <DialogTitle className="text-xl font-bold tracking-tight uppercase">ITC Purchase Records</DialogTitle>
                       </DialogHeader>
-                      <div className="space-y-4">
+                      <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                         {!expenses || expenses.length === 0 ? (
-                          <div className="text-center py-20 text-slate-600 font-bold uppercase tracking-widest text-xs">No purchase nodes detected. Scan receipts to populate ITC.</div>
+                          <div className="text-center py-12 text-slate-600 font-bold uppercase tracking-widest text-[10px]">No purchase records found. Scan receipts to claim ITC.</div>
                         ) : expenses?.map((exp) => (
-                          <div key={exp.id} className="p-5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between">
+                          <div key={exp.id} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                             <div className="flex gap-4 items-center">
-                              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                                <Receipt className="w-5 h-5" />
+                              <div className="w-10 h-10 rounded-lg bg-emerald-500/5 flex items-center justify-center text-emerald-400">
+                                <Receipt className="w-4 h-4" />
                               </div>
                               <div>
-                                <div className="font-black text-sm uppercase">{exp.merchantName}</div>
-                                <div className="text-[10px] font-mono text-slate-500">{exp.category} • {exp.date}</div>
+                                <div className="font-bold text-xs uppercase">{exp.merchantName}</div>
+                                <div className="text-[9px] font-bold text-slate-500">{exp.category} • {exp.date}</div>
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="font-black text-emerald-400 text-sm">₹{exp.gstAmount.toLocaleString()}</div>
-                              <div className="text-[10px] font-bold text-slate-500 uppercase">Claimable ITC</div>
+                              <div className="font-bold text-emerald-400 text-xs">₹{exp.gstAmount.toLocaleString()}</div>
+                              <div className="text-[8px] font-bold text-slate-600 uppercase tracking-widest">Claimable Credit</div>
                             </div>
                           </div>
                         ))}
@@ -246,9 +240,9 @@ export default function GSTFiling() {
                   <Button 
                     disabled={!filingStats.isReady || isTransmitting} 
                     onClick={() => handleFileReturn('GSTR-3B')}
-                    className="bg-sky-500 hover:bg-sky-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-sky-500/20"
+                    className="bg-sky-600 hover:bg-sky-500 text-white flex-grow h-12 rounded-xl font-bold text-[10px] uppercase tracking-widest"
                   >
-                    {isTransmitting ? <Loader2 className="animate-spin" /> : "File GSTR-3B"}
+                    {isTransmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "File Return"}
                   </Button>
                 </div>
               </div>
@@ -257,28 +251,37 @@ export default function GSTFiling() {
         </div>
 
         <div className="space-y-8">
-          <Card className="bg-indigo-600 p-10 rounded-[40px] shadow-2xl border-none relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform">
-              <FileCheck className="w-32 h-32" />
-            </div>
+          <Card className="bg-indigo-600/10 border border-indigo-500/20 p-8 rounded-3xl shadow-xl relative overflow-hidden group">
             <div className="relative z-10">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] mb-10 opacity-80">Liability Matrix</h3>
-              <div className="space-y-8">
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] mb-8 text-indigo-300">Liability Statement</h3>
+              <div className="space-y-6">
                 <div className="flex justify-between">
-                  <span className="text-[10px] font-black opacity-80 uppercase tracking-widest">Gross Output</span>
-                  <span className="font-black text-2xl tracking-tighter">₹{filingStats.totalTax.toLocaleString()}</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gross Tax Output</span>
+                  <span className="font-bold text-xl tracking-tight">₹{filingStats.totalTax.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[10px] font-black opacity-80 uppercase tracking-widest">Verified ITC</span>
-                  <span className="font-black text-2xl tracking-tighter text-sky-200">- ₹{filingStats.itc.toLocaleString()}</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Input Tax Credit</span>
+                  <span className="font-bold text-xl tracking-tight text-sky-400">- ₹{filingStats.itc.toLocaleString()}</span>
                 </div>
-                <div className="h-px bg-white/20 my-8" />
+                <div className="h-px bg-white/5 my-6" />
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-black uppercase tracking-tighter">Net Payable</span>
-                  <span className="text-4xl font-black glow-text tracking-tighter">₹{netPayable.toLocaleString()}</span>
+                  <span className="text-base font-bold uppercase tracking-tighter">Net Tax Payable</span>
+                  <span className="text-3xl font-black text-indigo-400 tracking-tighter">₹{netPayable.toLocaleString()}</span>
                 </div>
               </div>
             </div>
+          </Card>
+
+          <Card className="glass-card p-6 rounded-3xl border-white/5 flex items-start gap-4">
+             <div className="w-10 h-10 rounded-xl bg-orange-500/5 flex items-center justify-center text-orange-400 shrink-0">
+               <AlertTriangle className="w-5 h-5" />
+             </div>
+             <div>
+               <h4 className="text-[10px] font-bold uppercase tracking-widest text-slate-200 mb-1">Due Date Alert</h4>
+               <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
+                 The GSTR-1 filing deadline for the current period is the 11th of the next month.
+               </p>
+             </div>
           </Card>
         </div>
       </div>

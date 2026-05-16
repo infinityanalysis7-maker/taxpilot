@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect } from 'react';
@@ -16,7 +15,7 @@ export default function DashboardLayout({
   const { user, loading } = useUser();
   const router = useRouter();
 
-  // SECURE AUTH GUARD: Protects all sub-routes of /dashboard
+  // SECURE AUTH GUARD: Protections for sensitive routes
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
@@ -25,30 +24,22 @@ export default function DashboardLayout({
 
   if (loading || !user) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center dreamy-bg text-white">
-        <div className="relative mb-6">
-          <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
-          <Loader2 className="w-16 h-16 text-indigo-400 animate-spin relative z-10" />
-        </div>
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-white">
+        <Loader2 className="w-10 h-10 text-indigo-400 animate-spin mb-4" />
         <div className="space-y-1 text-center">
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 animate-pulse">Authorizing Mission Node...</p>
-          <p className="text-[9px] font-bold uppercase tracking-widest text-indigo-400/50">Secure Protocol v1.2</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-500">Authorizing Portal Access...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen dreamy-bg text-white font-body selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* Dynamic Background Blobs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-sky-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse" style={{ animationDelay: '2s' }} />
-      
+    <div className="flex h-screen bg-slate-950 text-white font-body selection:bg-indigo-500/20 selection:text-indigo-200 dreamy-bg">
       <Sidebar />
       <div className="flex flex-col flex-grow overflow-hidden relative z-10">
         <Topbar />
-        <main className="flex-grow overflow-y-auto p-4 lg:p-8 custom-scrollbar">
-          <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+        <main className="flex-grow overflow-y-auto p-6 lg:p-10 custom-scrollbar">
+          <div className="max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
             {children}
           </div>
         </main>
