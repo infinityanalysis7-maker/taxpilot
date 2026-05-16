@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -16,7 +17,8 @@ import {
   Settings,
   LogOut,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Receipt
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -26,6 +28,7 @@ import { signOut } from 'firebase/auth';
 const menuItems = [
   { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
   { icon: FileText, label: 'Invoicing', href: '/dashboard/invoices' },
+  { icon: Receipt, label: 'Expenses (ITC)', href: '/dashboard/expenses' },
   { icon: Send, label: 'GST Filing', href: '/dashboard/filing' },
   { icon: Calculator, label: 'ITR Assistant', href: '/dashboard/itr' },
   { icon: Users, label: 'Payroll', href: '/dashboard/payroll' },

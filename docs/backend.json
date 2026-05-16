@@ -32,6 +32,22 @@
       },
       "required": ["invoiceNumber", "clientName", "amount", "status"]
     },
+    "Expense": {
+      "title": "Business Expense",
+      "description": "A purchase receipt for Input Tax Credit tracking.",
+      "type": "object",
+      "properties": {
+        "merchantName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "totalAmount": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "merchantGstin": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantName", "totalAmount", "date"]
+    },
     "TaxNote": {
       "title": "Tax Note",
       "description": "A saved AI-generated tax advice segment.",
@@ -113,6 +129,10 @@
     "/users/{userId}/invoices/{invoiceId}": {
       "schema": "#/backend/entities/Invoice",
       "description": "Collection of GST invoices for a specific user."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": "#/backend/entities/Expense",
+      "description": "Input Tax Credit expense records."
     },
     "/users/{userId}/taxNotes/{noteId}": {
       "schema": "#/backend/entities/TaxNote",
