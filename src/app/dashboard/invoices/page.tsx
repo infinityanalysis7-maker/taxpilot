@@ -7,12 +7,12 @@ import {
   Plus, 
   Search, 
   Download, 
-  Share2, 
   MoreVertical,
   Filter,
-  ArrowUpRight,
   Loader2,
-  Truck
+  Truck,
+  Eye,
+  Printer
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -43,91 +43,91 @@ export default function InvoicesList() {
   const { data: invoices, loading } = useCollection(invoicesQuery);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">GST Invoices</h1>
-          <p className="text-slate-400">Generate, track, and manage all your GST-compliant invoices.</p>
+    <div className="space-y-10 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
+            Ledger Manifest
+          </Badge>
+          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">GST <span className="text-indigo-500">Invoices</span></h1>
+          <p className="text-slate-400 text-lg font-medium">Transmit and manage your statutory billing fleet.</p>
         </div>
         <Link href="/dashboard/invoices/new">
-          <Button className="bg-indigo-500 hover:bg-indigo-600 rounded-xl px-6 h-12 shadow-lg shadow-indigo-500/20">
-            <Plus className="w-4 h-4 mr-2" />
-            New Invoice
+          <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
+            <Plus className="w-5 h-5 mr-3" />
+            New Invoice Node
           </Button>
         </Link>
       </div>
 
-      <Card className="bg-slate-900 border-white/5">
+      <Card className="glass-card neo-3d border-white/[0.05] p-0 overflow-hidden">
         <CardContent className="p-0">
-          <div className="p-6 border-b border-white/5 flex flex-col md:flex-row md:items-center gap-4">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <div className="p-8 border-b border-white/5 flex flex-col md:flex-row md:items-center gap-6">
+            <div className="relative flex-grow max-w-md">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <Input 
-                placeholder="Search by client name, invoice number, or GSTIN..." 
-                className="pl-10 bg-slate-950 border-white/10 rounded-xl"
+                placeholder="Search invoice #, client, or GSTIN..." 
+                className="pl-12 bg-white/[0.03] border-white/10 rounded-xl h-12"
               />
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="bg-slate-900 border-white/5 rounded-xl">
+            <div className="flex gap-3">
+              <Button variant="outline" className="rounded-xl border-white/10 h-12 px-6 font-black uppercase tracking-widest text-[10px] text-slate-400">
                 <Filter className="w-4 h-4 mr-2" />
-                Filters
+                Filter
               </Button>
-              <Button variant="outline" className="bg-slate-900 border-white/5 rounded-xl">
+              <Button variant="outline" className="rounded-xl border-white/10 h-12 px-6 font-black uppercase tracking-widest text-[10px] text-slate-400">
                 <Download className="w-4 h-4 mr-2" />
-                Export CSV
+                Export
               </Button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="text-[10px] font-bold uppercase tracking-widest text-slate-500 border-b border-white/5">
+              <thead className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 border-b border-white/5">
                 <tr>
-                  <th className="px-6 py-4">Invoice Details</th>
-                  <th className="px-6 py-4">Client</th>
-                  <th className="px-6 py-4">Amount</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-8 py-6">Invoice details</th>
+                  <th className="px-8 py-6">Recipient Entity</th>
+                  <th className="px-8 py-6">Transmitted Value</th>
+                  <th className="px-8 py-6">Trajectory</th>
+                  <th className="px-8 py-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-sm">
-                {loading && (
+              <tbody className="divide-y divide-white/[0.03] text-sm">
+                {loading ? (
                   <tr>
-                    <td colSpan={5} className="py-20 text-center">
-                      <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto mb-4" />
-                      <p className="text-slate-500">Loading your invoices...</p>
+                    <td colSpan={5} className="py-24 text-center">
+                      <Loader2 className="w-10 h-10 animate-spin text-indigo-400 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Decrypting Invoice Nodes...</p>
                     </td>
                   </tr>
-                )}
-                
-                {!loading && invoices?.length === 0 && (
+                ) : invoices?.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-20 text-center">
-                      <p className="text-slate-400 mb-4">No invoices found. Create your first one!</p>
+                    <td colSpan={5} className="py-24 text-center">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-600 mb-6">No Transmission Detected</p>
                       <Link href="/dashboard/invoices/new">
-                        <Button variant="secondary" className="rounded-xl">Create Invoice</Button>
+                        <Button variant="secondary" className="rounded-2xl h-11 px-6 font-black uppercase text-[10px] tracking-widest">Generate Node</Button>
                       </Link>
                     </td>
                   </tr>
-                )}
-
-                {invoices?.map((inv, i) => (
-                  <tr key={inv.id} className="group hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-6">
-                      <div className="font-bold text-white mb-1">{inv.invoiceNumber}</div>
-                      <div className="text-xs text-slate-500">{new Date(inv.createdAt?.seconds * 1000).toLocaleDateString()}</div>
+                ) : invoices?.map((inv) => (
+                  <tr key={inv.id} className="group hover:bg-white/[0.01] transition-colors">
+                    <td className="px-8 py-8">
+                      <div className="font-black text-white text-base tracking-tight mb-1">{inv.invoiceNumber}</div>
+                      <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{inv.date}</div>
                     </td>
-                    <td className="px-6 py-6">
-                      <div className="font-medium text-slate-200">{inv.clientName}</div>
-                      <div className="text-[10px] font-mono text-slate-500">GSTIN: {inv.clientGstin || 'Unregistered'}</div>
+                    <td className="px-8 py-8">
+                      <div className="font-black text-slate-200 uppercase tracking-tight mb-1">{inv.clientName}</div>
+                      <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">GSTIN: {inv.clientGstin || 'Unregistered'}</div>
                     </td>
-                    <td className="px-6 py-6">
-                      <div className="font-mono font-bold text-white">₹{inv.amount?.toLocaleString()}</div>
+                    <td className="px-8 py-8">
+                      <div className="font-black text-white text-lg font-mono tracking-tighter">₹{inv.amount?.toLocaleString()}</div>
+                      <div className="text-[9px] font-bold text-sky-400/60 uppercase tracking-widest">Inc. {inv.gstRate}% Tax</div>
                     </td>
-                    <td className="px-6 py-6">
+                    <td className="px-8 py-8">
                       <Badge 
                         variant="outline" 
-                        className={`rounded-full font-bold px-3 ${
+                        className={`rounded-full font-black px-4 py-1.5 text-[9px] tracking-widest uppercase ${
                           inv.status === 'Paid' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10' :
                           inv.status === 'Overdue' ? 'border-rose-500/30 text-rose-400 bg-rose-500/10' :
                           'border-sky-500/30 text-sky-400 bg-sky-500/10'
@@ -136,25 +136,27 @@ export default function InvoicesList() {
                         {inv.status}
                       </Badge>
                     </td>
-                    <td className="px-6 py-6 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="px-8 py-8 text-right">
+                      <div className="flex items-center justify-end gap-3">
+                        <Link href={`/dashboard/invoices/${inv.id}`}>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-white hover:bg-indigo-500/10 rounded-xl" title="Professional View">
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                        </Link>
                         <Link href={`/dashboard/invoices/eway-bill/${inv.id}`}>
-                           <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-sky-400 hover:bg-sky-500/10" title="Generate E-Way Bill">
+                           <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-sky-400 hover:bg-sky-500/10 rounded-xl" title="Generate E-Way Bill">
                             <Truck className="w-4 h-4" />
                           </Button>
                         </Link>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10">
-                          <Download className="w-4 h-4" />
-                        </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-white">
+                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-500 hover:text-white rounded-xl">
                               <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-slate-900 border-white/10 text-white">
-                            <DropdownMenuItem className="focus:bg-indigo-500/20 cursor-pointer">Edit</DropdownMenuItem>
-                            <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 cursor-pointer">Delete</DropdownMenuItem>
+                          <DropdownMenuContent align="end" className="bg-slate-950 border-white/10 text-white rounded-2xl p-2 min-w-[140px]">
+                            <DropdownMenuItem className="focus:bg-indigo-500/20 p-3 rounded-xl font-bold cursor-pointer">Edit Node</DropdownMenuItem>
+                            <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 p-3 rounded-xl font-bold cursor-pointer">Disconnect</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
@@ -164,12 +166,6 @@ export default function InvoicesList() {
               </tbody>
             </table>
           </div>
-          
-          {!loading && invoices && invoices.length > 0 && (
-            <div className="p-6 border-t border-white/5 flex items-center justify-between">
-              <div className="text-sm text-slate-500">Showing {invoices.length} invoices</div>
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>
