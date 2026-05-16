@@ -57,7 +57,7 @@
         "transporterId": { "type": "string" },
         "fromAddress": { "type": "string" },
         "toAddress": { "type": "string" },
-        "status": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Cancelled", "Expired"] },
         "expiryDate": { "type": "string", "format": "date-time" }
       }
     },
@@ -80,6 +80,28 @@
         "gstin": { "type": "string" },
         "email": { "type": "string" },
         "complianceStatus": { "type": "string", "enum": ["Healthy", "At Risk", "Critical"] }
+      }
+    },
+    "TaxNote": {
+      "title": "AI Tax Note",
+      "description": "Saved AI conversation for future reference.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TaxComputation": {
+      "title": "ITR Computation",
+      "description": "Tax planning record for income tax regimes.",
+      "type": "object",
+      "properties": {
+        "income": { "type": "number" },
+        "deductions": { "type": "number" },
+        "oldTax": { "type": "number" },
+        "newTax": { "type": "number" },
+        "recommendedRegime": { "type": "string" }
       }
     }
   },
@@ -114,6 +136,14 @@
     "/users/{userId}/events/{id}": {
       "schema": { "type": "object" },
       "description": "Compliance calendar nodes."
+    },
+    "/users/{userId}/taxNotes/{id}": {
+      "schema": "#/backend/entities/TaxNote",
+      "description": "Saved AI advisory."
+    },
+    "/users/{userId}/computations/{id}": {
+      "schema": "#/backend/entities/TaxComputation",
+      "description": "ITR planning records."
     }
   }
 }

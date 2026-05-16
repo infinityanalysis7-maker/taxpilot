@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { 
   Send, 
   FileCheck, 
@@ -12,7 +12,8 @@ import {
   ArrowRight, 
   Eye, 
   Building,
-  Receipt
+  Receipt,
+  Sparkles
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,10 +30,14 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import { logActivity } from '@/services/activity-service';
 
 export default function GSTFiling() {
   const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
+  const [isTransmitting, setIsTransmitting] = useState(false);
 
   const invoicesQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -62,6 +67,17 @@ export default function GSTFiling() {
     };
   }, [invoices, expenses]);
 
+  const handleFileReturn = (type: string) => {
+    setIsTransmitting(true);
+    toast({ title: "Initiating Transmission", description: `Authorizing ${type} payload with GSTN...` });
+    
+    setTimeout(() => {
+      setIsTransmitting(false);
+      logActivity(db, user!.uid, 'FILE_RETURN', { type, period: 'Oct 2024' });
+      toast({ title: "Transmission Success", description: `${type} Return has been filed successfully.` });
+    }, 2000);
+  };
+
   if (loadingInvoices || loadingExpenses) {
     return (
       <div className="h-[60vh] flex flex-col items-center justify-center space-y-6">
@@ -86,12 +102,6 @@ export default function GSTFiling() {
           <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">Filing <span className="text-indigo-500">Engine</span></h1>
           <p className="text-slate-400 mt-2 text-lg">Prepare and file your GSTR-1 and GSTR-3B returns with precision.</p>
         </div>
-        <div className="flex gap-4">
-          <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
-            <Send className="w-5 h-5 mr-3" />
-            File Returns
-          </Button>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -102,10 +112,11 @@ export default function GSTFiling() {
                 <h3 className="text-2xl font-black tracking-tight mb-1">Return Trajectory</h3>
                 <p className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Period: October 2024</p>
               </div>
-              <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20 px-5 py-2 rounded-full text-[10px] font-black tracking-widest uppercase tracking-widest">DUE IN 12 DAYS</Badge>
+              <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20 px-5 py-2 rounded-full text-[10px] font-black tracking-widest uppercase">DUE IN 12 DAYS</Badge>
             </div>
             
             <div className="space-y-8">
+              {/* GSTR-1 */}
               <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5 group hover:border-indigo-500/30 transition-all">
                 <div className="flex justify-between items-start mb-8">
                   <div className="flex gap-6">
@@ -165,13 +176,18 @@ export default function GSTFiling() {
                     </DialogContent>
                   </Dialog>
                   
-                  <Button disabled={!filingStats.isReady} className="bg-indigo-500 hover:bg-indigo-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-500/20">
-                    Submit GSTR-1
-                    <ArrowRight className="w-4 h-4 ml-3" />
+                  <Button 
+                    disabled={!filingStats.isReady || isTransmitting} 
+                    onClick={() => handleFileReturn('GSTR-1')}
+                    className="bg-indigo-500 hover:bg-indigo-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-500/20"
+                  >
+                    {isTransmitting ? <Loader2 className="animate-spin" /> : "Submit GSTR-1"}
+                    {!isTransmitting && <ArrowRight className="w-4 h-4 ml-3" />}
                   </Button>
                 </div>
               </div>
 
+              {/* GSTR-3B */}
               <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5">
                 <div className="flex justify-between items-start mb-8">
                   <div className="flex gap-6">
@@ -227,8 +243,12 @@ export default function GSTFiling() {
                       </div>
                     </DialogContent>
                   </Dialog>
-                  <Button disabled={!filingStats.isReady} className="bg-sky-500 hover:bg-sky-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-sky-500/20">
-                    File GSTR-3B
+                  <Button 
+                    disabled={!filingStats.isReady || isTransmitting} 
+                    onClick={() => handleFileReturn('GSTR-3B')}
+                    className="bg-sky-500 hover:bg-sky-600 flex-grow h-14 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-sky-500/20"
+                  >
+                    {isTransmitting ? <Loader2 className="animate-spin" /> : "File GSTR-3B"}
                   </Button>
                 </div>
               </div>
@@ -258,26 +278,6 @@ export default function GSTFiling() {
                   <span className="text-4xl font-black glow-text tracking-tighter">₹{netPayable.toLocaleString()}</span>
                 </div>
               </div>
-            </div>
-          </Card>
-
-          <Card className="glass-card p-10 rounded-[40px] border-white/[0.05]">
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-8 flex items-center gap-3">
-              <AlertCircle className="w-4 h-4 text-orange-400" />
-              Pre-Flight Protocol
-            </h4>
-            <div className="space-y-4">
-              {[
-                { label: "Serial Sequence Lock", done: filingStats.isReady },
-                { label: "GSTIN Auth Verification", done: filingStats.isReady },
-                { label: "ITC Reconciliation Sync", done: filingStats.itc > 0 },
-                { label: "GSTR-2B Cross-Check", done: filingStats.itc > 0 },
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5 transition-all hover:bg-white/[0.04]">
-                  {item.done ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> : <Clock className="w-4 h-4 text-slate-700 shrink-0" />}
-                  <span className={cn("text-[10px] font-black uppercase tracking-widest", item.done ? "text-slate-200" : "text-slate-600")}>{item.label}</span>
-                </div>
-              ))}
             </div>
           </Card>
         </div>

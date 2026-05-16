@@ -12,7 +12,8 @@ import {
   Search,
   MoreVertical,
   Loader2,
-  Package
+  Package,
+  XCircle
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,11 +29,15 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { cn } from '@/lib/utils';
+import { cancelEWayBill } from '@/services/eway-bill-service';
+import { logActivity } from '@/services/activity-service';
+import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
 export default function EWayBills() {
   const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
 
   const billsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -40,6 +45,13 @@ export default function EWayBills() {
   }, [db, user]);
 
   const { data: bills, loading } = useCollection(billsQuery);
+
+  const handleCancel = (id: string, num: string) => {
+    if (!db || !user) return;
+    cancelEWayBill(db, user.uid, id);
+    logActivity(db, user.uid, 'CANCEL_EWAY_BILL', { billNumber: num });
+    toast({ title: "Node Deactivated", description: `E-Way Bill ${num} has been cancelled.` });
+  };
 
   return (
     <div className="space-y-10 pb-20">
@@ -65,11 +77,6 @@ export default function EWayBills() {
             <div className="relative flex-grow max-w-md">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <Input placeholder="Search bill #, vehicle, or destination..." className="pl-12 bg-white/[0.03] border-white/10 rounded-xl" />
-            </div>
-            <div className="flex gap-3">
-              <Button variant="outline" className="rounded-xl border-white/10 h-12 px-6 font-bold text-xs uppercase tracking-widest text-slate-400">
-                Filters
-              </Button>
             </div>
           </div>
 
@@ -122,7 +129,9 @@ export default function EWayBills() {
                     <td className="px-8 py-8">
                       <Badge className={cn(
                         "rounded-full font-black text-[9px] tracking-widest uppercase px-3 py-1",
-                        bill.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                        bill.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                        bill.status === 'Cancelled' ? 'bg-slate-500/10 text-slate-400 border-slate-500/20' :
+                        'bg-rose-500/10 text-rose-400 border-rose-500/20'
                       )}>
                         {bill.status}
                       </Badge>
@@ -137,8 +146,15 @@ export default function EWayBills() {
                           <Button variant="ghost" size="icon" className="text-slate-600 hover:text-white"><MoreVertical className="w-5 h-5" /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-slate-950 border-white/10 text-white rounded-2xl p-2">
-                          <DropdownMenuItem className="focus:bg-sky-500/20 rounded-xl p-3 font-bold">View PDF</DropdownMenuItem>
-                          <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold">Cancel Bill</DropdownMenuItem>
+                          <DropdownMenuItem className="focus:bg-sky-500/20 rounded-xl p-3 font-bold cursor-pointer">View PDF</DropdownMenuItem>
+                          {bill.status === 'Active' && (
+                            <DropdownMenuItem 
+                              onClick={() => handleCancel(bill.id, bill.billNumber)}
+                              className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold cursor-pointer"
+                            >
+                              Cancel Bill
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>
@@ -167,17 +183,6 @@ export default function EWayBills() {
                   </p>
                 </div>
               </div>
-            </div>
-          </Card>
-
-          <Card className="glass-card p-10 rounded-[40px] neo-3d border-white/[0.05]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-8 flex items-center gap-3">
-              <AlertCircle className="w-4 h-4 text-orange-500" />
-              Proximity Alerts
-            </h3>
-            <div className="space-y-6 text-center py-6">
-               <Clock className="w-10 h-10 text-slate-800 mx-auto mb-4" />
-               <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">No Expiry Threats Detected</p>
             </div>
           </Card>
         </div>

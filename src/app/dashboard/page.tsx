@@ -13,11 +13,15 @@ import {
   ShieldCheck,
   ChevronRight,
   Circle,
-  FileText
+  FileText,
+  Activity,
+  Clock
 } from 'lucide-react';
 import { 
   Card, 
-  CardContent
+  CardContent,
+  CardHeader,
+  CardTitle
 } from '@/components/ui/card';
 import { 
   AreaChart,
@@ -31,7 +35,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useFirestore, useUser, useCollection, useDoc } from '@/firebase';
-import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { collection, query, orderBy, doc, limit } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import Link from 'next/link';
 
@@ -41,10 +45,7 @@ export default function DashboardHome() {
 
   const invoicesQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
-    return query(
-      collection(db, 'users', user.uid, 'invoices'),
-      orderBy('createdAt', 'desc')
-    );
+    return query(collection(db, 'users', user.uid, 'invoices'), orderBy('createdAt', 'desc'));
   }, [db, user]);
 
   const clientsQuery = useMemoFirebase(() => {
@@ -52,8 +53,14 @@ export default function DashboardHome() {
     return query(collection(db, 'users', user.uid, 'clients'));
   }, [db, user]);
 
+  const activityQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(collection(db, 'users', user.uid, 'activityLog'), orderBy('timestamp', 'desc'), limit(5));
+  }, [db, user]);
+
   const { data: invoices, loading: loadingInvoices } = useCollection(invoicesQuery);
   const { data: clients, loading: loadingClients } = useCollection(clientsQuery);
+  const { data: activities, loading: loadingActivity } = useCollection(activityQuery);
   const { data: profile, loading: loadingProfile } = useDoc(useMemoFirebase(() => (db && user ? doc(db, 'users', user.uid) : null), [db, user]));
 
   const stats = useMemo(() => {
@@ -102,21 +109,21 @@ export default function DashboardHome() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2">
           <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
-            System Online
+            Mission Active
           </Badge>
           <h1 className="text-4xl lg:text-6xl font-black tracking-tighter glow-text">
-            Mission <span className="text-indigo-500">Overview</span>
+            Mission <span className="text-indigo-500">Control</span>
           </h1>
-          <p className="text-slate-400 text-lg font-medium">Monitoring your Indian tax orbit with precision.</p>
+          <p className="text-slate-400 text-lg font-medium">Real-time statutory monitoring for {profile?.businessName || 'Your Business'}.</p>
         </div>
         <div className="flex items-center gap-4">
           <Button variant="outline" className="glass-card h-14 rounded-2xl px-6 border-white/10 hover:bg-white/5">
             <Calendar className="w-5 h-5 mr-3 text-indigo-400" />
-            <span className="font-bold">FY 2024-25</span>
+            <span className="font-bold uppercase text-[10px] tracking-widest">FY 2024-25 Node</span>
           </Button>
           <Link href="/dashboard/invoices/new">
             <Button className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
-              New Invoice
+              Transmit Invoice
             </Button>
           </Link>
         </div>
@@ -138,13 +145,13 @@ export default function DashboardHome() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-5xl font-black tracking-tighter">{readinessScore}%</span>
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Ready</span>
+                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Operational</span>
                 </div>
               </div>
               <div className="flex-grow space-y-6 w-full">
                 <div>
-                  <h3 className="text-xl font-black tracking-tight mb-1">Pilot Readiness Checklist</h3>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Complete these steps to optimize your tax mission.</p>
+                  <h3 className="text-xl font-black tracking-tight mb-1">Pre-Flight Readiness</h3>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Mandatory nodes for regulatory compliance.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {readinessSteps.map((step, i) => (
@@ -168,15 +175,15 @@ export default function DashboardHome() {
               <Zap className="w-24 h-24" />
             </div>
             <div className="relative z-10 space-y-6">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Quick Insight</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Liability Analysis</h3>
               <p className="text-sm font-bold leading-relaxed">
                 {stats.count > 0 
-                  ? `Your liability node for this cycle is currently ₹${stats.totalGst.toLocaleString()}. Ensure all input tax credits are scanned to reduce this amount.`
-                  : "Welcome to TaxPilot. Start by creating your first invoice to monitor your tax orbit."}
+                  ? `Transmission successful. Your tax liability node for FY 24-25 is active at ₹${stats.totalGst.toLocaleString()}. Ensure all ITC nodes are scanned for optimization.`
+                  : "Welcome, Pilot. Your mission orbit is currently empty. Initialize your first invoice node to begin statutory tracking."}
               </p>
               <Link href="/dashboard/ai">
                 <Button className="w-full bg-white text-indigo-600 hover:bg-indigo-50 rounded-xl font-black uppercase text-[10px] tracking-widest h-12">
-                  Ask AI Advisor
+                  Request AI Advisory
                 </Button>
               </Link>
             </div>
@@ -184,11 +191,11 @@ export default function DashboardHome() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 glass-card p-8 neo-3d">
+        <Card className="lg:col-span-2 glass-card p-8 neo-3d border-white/[0.05]">
           <div className="flex flex-row items-center justify-between mb-10">
             <div>
               <h3 className="text-2xl font-black tracking-tight mb-1">Financial Trajectory</h3>
-              <p className="text-slate-500 text-sm font-medium uppercase tracking-widest">Revenue vs Tax Correlation</p>
+              <p className="text-slate-500 text-sm font-medium uppercase tracking-widest">Net Revenue vs Statutory Output</p>
             </div>
             {stats.chartData.length > 0 && (
               <div className="flex gap-6 text-[10px] font-black uppercase tracking-widest">
@@ -237,44 +244,44 @@ export default function DashboardHome() {
               <div className="h-full flex flex-col items-center justify-center text-slate-600 space-y-4">
                 <Receipt className="w-12 h-12 opacity-20" />
                 <p className="text-xs font-black uppercase tracking-[0.3em]">No Transmission Detected</p>
-                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest max-w-[200px] text-center">Charts will populate once your first GST invoice is transmitted.</p>
+                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest max-w-[200px] text-center">Charts will populate once your first mission invoice is transmitted.</p>
               </div>
             )}
           </div>
         </Card>
 
-        <Card className="glass-card p-8 flex flex-col items-center justify-center neo-3d">
-          <div className="mb-6 text-center">
-            <h3 className="text-xl font-black mb-1">Compliance Shield</h3>
-            <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Global Integrity Score</p>
-          </div>
-          <div className="relative w-56 h-56 mb-10">
-            <svg className="w-full h-full transform -rotate-90">
-              <circle cx="112" cy="112" r="95" stroke="rgba(255,255,255,0.03)" strokeWidth="16" fill="transparent" />
-              <circle cx="112" cy="112" r="95" stroke="url(#scoreGradient)" strokeWidth="16" fill="transparent" strokeDasharray={596.6} strokeDashoffset={596.6 * (1 - (readinessScore / 100))} strokeLinecap="round" className="drop-shadow-[0_0_15px_rgba(129,140,248,0.5)] transition-all duration-1000" />
-              <defs>
-                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#6366F1" />
-                  <stop offset="100%" stopColor="#38BDF8" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-6xl font-black tracking-tighter glow-text">{readinessScore}</span>
-              <span className="text-[10px] font-black text-indigo-400 tracking-[0.2em] uppercase">Operational</span>
+        <div className="space-y-6">
+          <Card className="glass-card p-6 neo-3d border-white/[0.05] h-full flex flex-col">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-6 flex items-center gap-2">
+              <Activity className="w-3 h-3 text-emerald-400" />
+              Mission Activity Log
+            </h3>
+            <div className="flex-grow space-y-4">
+              {loadingActivity ? (
+                <div className="flex justify-center py-10"><Loader2 className="w-4 h-4 animate-spin text-indigo-400" /></div>
+              ) : activities?.length === 0 ? (
+                <div className="text-center py-10 opacity-30 text-[9px] font-black uppercase tracking-widest">No Recent Logs</div>
+              ) : activities?.map((log) => (
+                <div key={log.id} className="flex gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center shrink-0">
+                    <Clock className="w-3 h-3 text-indigo-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-black uppercase text-slate-300 truncate">{log.action.replace(/_/g, ' ')}</div>
+                    <div className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">
+                      {log.timestamp?.seconds ? new Date(log.timestamp.seconds * 1000).toLocaleTimeString() : 'Just now'}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-          <div className="w-full space-y-3">
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Data Integrity</span>
-              <span className={`text-xs font-black ${readinessScore === 100 ? 'text-emerald-400' : 'text-orange-400'}`}>{readinessScore === 100 ? 'OPTIMAL' : 'PENDING'}</span>
-            </div>
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Network Status</span>
-              <span className="text-xs font-black text-indigo-400">ENCRYPTED</span>
-            </div>
-          </div>
-        </Card>
+            <Link href="/dashboard/reports" className="mt-6">
+              <Button variant="ghost" className="w-full h-10 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-white hover:bg-white/5">
+                Full Audit Trail
+              </Button>
+            </Link>
+          </Card>
+        </div>
       </div>
     </div>
   );
