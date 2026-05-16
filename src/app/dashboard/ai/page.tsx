@@ -1,13 +1,14 @@
 
 "use client"
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Bot, User, Loader2, Save, Trash2, Info } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Send, Bot, User, Loader2, Save, Trash2, Info, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { aiTaxAdvisorConversation } from '@/ai/flows/ai-tax-advisor-conversation';
+import { aiTaxAdvisorSpeech } from '@/ai/flows/ai-tax-advisor-speech';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -17,13 +18,17 @@ import { FirestorePermissionError } from '@/firebase/errors';
 type Message = {
   role: 'user' | 'model';
   content: string;
+  audio?: string;
+  isSpeaking?: boolean;
 };
 
 export default function AITaxAdvisor() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
   
   const { user } = useUser();
@@ -46,7 +51,7 @@ export default function AITaxAdvisor() {
     try {
       const result = await aiTaxAdvisorConversation({
         question: input,
-        chatHistory: messages
+        chatHistory: messages.map(m => ({ role: m.role, content: m.content }))
       });
 
       setMessages(prev => [...prev, { role: 'model', content: result.answer }]);
@@ -61,7 +66,54 @@ export default function AITaxAdvisor() {
     }
   };
 
+  const handleSpeak = async (index: number) => {
+    const msg = messages[index];
+    if (msg.role !== 'model' || speakingIdx === index) return;
+
+    if (msg.audio) {
+      playAudio(msg.audio, index);
+      return;
+    }
+
+    try {
+      setSpeakingIdx(index);
+      const { audioUri } = await aiTaxAdvisorSpeech({ text: msg.content });
+      
+      const updatedMessages = [...messages];
+      updatedMessages[index].audio = audioUri;
+      setMessages(updatedMessages);
+      
+      playAudio(audioUri, index);
+    } catch (error) {
+      setSpeakingIdx(null);
+      toast({
+        title: "Voice Error",
+        description: "Could not generate speech for this response.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const playAudio = (uri: string, index: number) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    const audio = new Audio(uri);
+    audioRef.current = audio;
+    audio.onended = () => setSpeakingIdx(null);
+    audio.play();
+    setSpeakingIdx(index);
+  };
+
+  const stopSpeaking = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    setSpeakingIdx(null);
+  };
+
   const clearChat = () => {
+    stopSpeaking();
     setMessages([]);
     toast({
       title: "Chat Cleared",
@@ -110,7 +162,6 @@ export default function AITaxAdvisor() {
 
   return (
     <div className="h-[calc(100vh-12rem)] flex flex-col gap-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
@@ -132,16 +183,16 @@ export default function AITaxAdvisor() {
       </div>
 
       <div className="flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-0">
-        {/* Chat Area */}
-        <Card className="lg:col-span-3 bg-slate-900 border-white/5 flex flex-col overflow-hidden">
-          <CardContent className="flex-grow overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-800" ref={scrollRef}>
+        <Card className="lg:col-span-3 bg-slate-900 border-white/5 flex flex-col overflow-hidden glass-card neo-3d">
+          <CardContent className="flex-grow overflow-y-auto p-6 space-y-8 scrollbar-thin scrollbar-thumb-slate-800" ref={scrollRef}>
             {messages.length === 0 && (
               <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-4">
-                <div className="w-20 h-20 bg-indigo-500/10 rounded-3xl flex items-center justify-center text-indigo-400 mb-2">
-                  <Bot className="w-10 h-10" />
+                <div className="w-20 h-20 bg-indigo-500/10 rounded-3xl flex items-center justify-center text-indigo-400 mb-2 relative">
+                  <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
+                  <Bot className="w-10 h-10 relative z-10" />
                 </div>
-                <h2 className="text-2xl font-bold">Ask me anything about Indian Taxes</h2>
-                <p className="text-slate-400 max-w-sm">"How do I claim ITC on my office furniture?" or "Am I eligible for ITR-4?"</p>
+                <h2 className="text-2xl font-black glow-text">Ask me anything about Indian Taxes</h2>
+                <p className="text-slate-400 max-w-sm uppercase text-[10px] font-bold tracking-[0.2em]">High-Fidelity Legal Guidance</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
                   {[
                     "Composition scheme eligibility",
@@ -152,7 +203,7 @@ export default function AITaxAdvisor() {
                     <Badge 
                       key={i} 
                       variant="secondary" 
-                      className="bg-slate-800 text-slate-300 border-white/5 hover:bg-indigo-500/20 hover:text-indigo-400 cursor-pointer py-2 px-4 rounded-full transition-all"
+                      className="bg-slate-800/50 text-slate-300 border-white/5 hover:bg-indigo-500/20 hover:text-indigo-400 cursor-pointer py-2.5 px-6 rounded-full transition-all text-[10px] font-black uppercase tracking-widest"
                       onClick={() => setInput(q)}
                     >
                       {q}
@@ -165,11 +216,25 @@ export default function AITaxAdvisor() {
             {messages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`flex gap-4 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                  <div className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-white shadow-lg ${msg.role === 'user' ? 'bg-indigo-500 shadow-indigo-500/20' : 'bg-slate-800 border border-white/10'}`}>
-                    {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5 text-indigo-400" />}
+                  <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center font-bold text-white shadow-lg ${msg.role === 'user' ? 'bg-indigo-500 shadow-indigo-500/20' : 'bg-slate-800 border border-white/10'}`}>
+                    {msg.role === 'user' ? <User className="w-6 h-6" /> : <Bot className="w-6 h-6 text-indigo-400" />}
                   </div>
-                  <div className={`p-5 rounded-3xl text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'bg-indigo-500 text-white shadow-xl shadow-indigo-500/10' : 'bg-slate-800/50 text-slate-200 border border-white/5'}`}>
+                  <div className={`p-6 rounded-3xl text-sm leading-relaxed whitespace-pre-wrap relative group/msg ${msg.role === 'user' ? 'bg-indigo-500 text-white shadow-xl shadow-indigo-500/10' : 'bg-slate-800/50 text-slate-200 border border-white/5'}`}>
                     {msg.content}
+                    
+                    {msg.role === 'model' && (
+                      <div className="absolute -bottom-2 -right-2 flex gap-1">
+                        {speakingIdx === i ? (
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg" onClick={stopSpeaking}>
+                            <VolumeX className="w-4 h-4" />
+                          </Button>
+                        ) : (
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white shadow-lg opacity-0 group-hover/msg:opacity-100 transition-opacity" onClick={() => handleSpeak(i)}>
+                            <Volume2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -178,24 +243,23 @@ export default function AITaxAdvisor() {
             {loading && (
               <div className="flex justify-start">
                 <div className="flex gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center">
-                    <Bot className="w-5 h-5 text-indigo-400" />
+                  <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center">
+                    <Bot className="w-6 h-6 text-indigo-400 animate-pulse" />
                   </div>
-                  <div className="bg-slate-800/50 p-5 rounded-3xl border border-white/5 flex items-center gap-3">
-                    <Loader2 className="w-4 h-4 text-indigo-400 animate-spin" />
-                    <span className="text-xs font-medium text-slate-400 italic">Thinking...</span>
+                  <div className="bg-slate-800/50 p-6 rounded-3xl border border-white/5 flex items-center gap-4">
+                    <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Encrypting response...</span>
                   </div>
                 </div>
               </div>
             )}
           </CardContent>
 
-          {/* Input Area */}
-          <div className="p-6 bg-slate-900/50 border-t border-white/5">
+          <div className="p-8 bg-black/40 border-t border-white/5">
             <div className="relative group">
               <Textarea 
-                placeholder="Type your tax query in English or Hindi..."
-                className="min-h-[60px] max-h-[200px] bg-slate-950 border-white/10 rounded-2xl p-4 pr-14 focus-visible:ring-indigo-500 transition-all resize-none scrollbar-hide"
+                placeholder="Type your tax query..."
+                className="min-h-[80px] max-h-[200px] bg-slate-950/50 border-white/10 rounded-2xl p-6 pr-20 focus-visible:ring-indigo-500 transition-all resize-none scrollbar-hide text-white"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -206,50 +270,46 @@ export default function AITaxAdvisor() {
                 }}
               />
               <Button 
-                className={`absolute right-2 bottom-2 w-10 h-10 rounded-xl p-0 transition-all ${input.trim() ? 'bg-indigo-500 hover:bg-indigo-600 scale-100' : 'bg-slate-800 scale-90 opacity-50'}`}
+                className={`absolute right-3 bottom-3 w-14 h-14 rounded-xl p-0 transition-all ${input.trim() ? 'bg-indigo-500 hover:bg-indigo-600 scale-100 rotate-0' : 'bg-slate-800 scale-90 opacity-50 rotate-12'}`}
                 onClick={handleSend}
                 disabled={!input.trim() || loading}
               >
-                <Send className="w-5 h-5" />
+                <Send className="w-6 h-6" />
               </Button>
             </div>
-            <p className="text-[10px] text-slate-500 mt-3 text-center uppercase tracking-widest font-bold">
+            <p className="text-[10px] text-slate-600 mt-4 text-center uppercase tracking-[0.3em] font-black">
               AI guidance is informative. Always consult a CA for final decisions.
             </p>
           </div>
         </Card>
 
-        {/* Sidebar Info */}
         <div className="space-y-6">
-          <Card className="bg-slate-900 border-white/5">
-            <CardHeader>
-              <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Info className="w-4 h-4 text-sky-400" />
-                Tips for users
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs space-y-4 text-slate-400 leading-relaxed">
-              <p>• Be specific about your business type (e.g., Proprietorship, PVT LTD).</p>
-              <p>• Mention the financial year to get accurate tax slab data.</p>
-              <p>• Ask for section references (e.g., "What does Section 80C cover?").</p>
+          <Card className="bg-slate-900 border-white/5 glass-card">
+            <CardContent className="p-6 space-y-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 flex items-center gap-2">
+                <Info className="w-3 h-3" />
+                Pilot Briefing
+              </h3>
+              <div className="text-[10px] space-y-4 text-slate-500 font-bold uppercase tracking-widest leading-relaxed">
+                <p>• Identify as Proprietorship or PVT LTD for specific norms.</p>
+                <p>• Mention FY 24-25 for current tax slab correlation.</p>
+                <p>• Request section citations for legal verification.</p>
+              </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-slate-900 border-white/5">
-            <CardHeader>
-              <CardTitle className="text-sm font-bold">Recommended Topics</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
+          <Card className="bg-slate-900 border-white/5 glass-card">
+            <CardContent className="p-6 space-y-3">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Tactical Topics</h3>
               {[
                 "Input Tax Credit Rules",
                 "Reverse Charge Mechanism",
                 "Late Fee Calculation",
-                "HSN Code lookup",
-                "Advance Tax Schedule"
+                "HSN Code lookup"
               ].map((topic, i) => (
                 <div 
                   key={i} 
-                  className="p-3 rounded-xl bg-slate-800/30 hover:bg-indigo-500/10 hover:text-indigo-400 text-xs font-medium cursor-pointer transition-colors border border-white/5"
+                  className="p-4 rounded-xl bg-white/[0.02] hover:bg-indigo-500/10 hover:text-indigo-400 text-[10px] font-black uppercase tracking-widest cursor-pointer transition-all border border-white/5"
                   onClick={() => setInput(`Explain ${topic}`)}
                 >
                   {topic}
