@@ -27,6 +27,7 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function ClientManager() {
   const { user } = useUser();
@@ -59,56 +60,71 @@ export default function ClientManager() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">CA Client Portfolio</h1>
-          <p className="text-slate-400">Manage multiple business entities from a single dashboard.</p>
+    <div className="space-y-10 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
+            Portfolio Command
+          </Badge>
+          <h1 className="text-4xl lg:text-5xl font-black tracking-tighter glow-text">CA Client <span className="text-indigo-500">Fleet</span></h1>
+          <p className="text-slate-400 text-lg">Manage multiple business entities from a single high-fidelity dashboard.</p>
         </div>
-        <Button onClick={addClient} disabled={isAdding} className="bg-indigo-500 hover:bg-indigo-600 rounded-xl px-6 shadow-lg shadow-indigo-500/20">
-          {isAdding ? <Loader2 className="animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
+        <Button onClick={addClient} disabled={isAdding} className="h-14 rounded-2xl px-8 bg-gradient-to-r from-indigo-600 to-indigo-400 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 font-black uppercase tracking-widest">
+          {isAdding ? <Loader2 className="animate-spin mr-3 w-5 h-5" /> : <UserPlus className="w-5 h-5 mr-3" />}
           Add Client
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {loading ? (
-          <div className="col-span-3 py-20 flex justify-center"><Loader2 className="w-10 h-10 animate-spin text-indigo-500" /></div>
+          <div className="col-span-full py-24 flex flex-col items-center justify-center space-y-4">
+            <Loader2 className="w-12 h-12 animate-spin text-indigo-500" />
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Syncing Client Nodes...</p>
+          </div>
         ) : clients?.length === 0 ? (
-          <Card className="col-span-3 bg-slate-900 border-white/5 border-dashed py-12 text-center">
-            <Users className="w-12 h-12 text-slate-700 mx-auto mb-4" />
-            <h3 className="text-lg font-bold">No Clients Yet</h3>
-            <p className="text-slate-500 text-sm mb-6">Start building your practice by adding your first client.</p>
-            <Button variant="outline" onClick={addClient} className="rounded-xl">Quick Add Demo Client</Button>
+          <Card className="col-span-full glass-card border-dashed py-24 text-center">
+            <Users className="w-16 h-16 text-slate-800 mx-auto mb-6 opacity-50" />
+            <h3 className="text-2xl font-black mb-2">No Clients Registered</h3>
+            <p className="text-slate-500 font-medium mb-10 uppercase tracking-widest text-[10px]">Your professional fleet is currently empty.</p>
+            <Button variant="outline" onClick={addClient} className="rounded-2xl h-12 px-8 font-black uppercase tracking-widest text-xs glass-card">Quick Add Demo Node</Button>
           </Card>
         ) : clients?.map((client, i) => (
-          <Card key={client.id} className="bg-slate-900 border-white/5 group hover:border-indigo-500/30 transition-all">
-            <CardHeader className="flex flex-row items-start justify-between pb-2">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
-                <Building className="w-6 h-6" />
+          <Card key={client.id} className="glass-card neo-3d group p-8 hover:border-indigo-500/40 transition-all">
+            <div className="flex items-start justify-between mb-8">
+              <div className="w-16 h-16 rounded-3xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 shadow-inner group-hover:scale-110 transition-transform">
+                <Building className="w-8 h-8" />
               </div>
               <Badge variant="outline" className={cn(
-                "rounded-full font-bold",
-                client.complianceStatus === 'Healthy' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5' : 'text-rose-400 border-rose-500/20 bg-rose-500/5'
+                "rounded-full font-black text-[10px] tracking-widest uppercase px-4 py-1.5",
+                client.complianceStatus === 'Healthy' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : 'text-rose-400 border-rose-500/30 bg-rose-500/10'
               )}>
                 {client.complianceStatus}
               </Badge>
-            </CardHeader>
-            <CardContent>
-              <h3 className="text-lg font-bold text-white mb-1">{client.name}</h3>
-              <p className="text-xs text-slate-500 mb-4">{client.type} • {client.gstin}</p>
+            </div>
+            
+            <div className="space-y-2">
+              <h3 className="text-2xl font-black text-white tracking-tight">{client.name}</h3>
+              <p className="text-[10px] font-black font-mono text-slate-500 uppercase tracking-widest">{client.type} • ID: {client.gstin}</p>
+            </div>
               
-              <div className="space-y-3 pt-4 border-t border-white/5">
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <Mail className="w-3 h-3" />
-                  {client.email}
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="secondary" className="w-full bg-slate-800 text-[10px] font-bold h-8 rounded-lg">View Profile</Button>
-                  <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-slate-500"><MoreVertical className="w-4 h-4" /></Button>
-                </div>
+            <div className="mt-8 pt-8 border-t border-white/5 space-y-4">
+              <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <Mail className="w-4 h-4 text-indigo-400/50" />
+                {client.email}
               </div>
-            </CardContent>
+              <div className="flex gap-3 pt-2">
+                <Button variant="secondary" className="w-full bg-white/5 text-white hover:bg-white/10 text-[10px] font-black uppercase tracking-widest h-11 rounded-xl">Control Profile</Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-11 w-11 p-0 text-slate-500 rounded-xl hover:bg-white/5"><MoreVertical className="w-5 h-5" /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="bg-slate-950/90 backdrop-blur-3xl border-white/10 text-white rounded-2xl p-2 min-w-[160px]">
+                    <DropdownMenuItem className="focus:bg-indigo-500/20 rounded-xl p-3 font-bold cursor-pointer">Edit Node</DropdownMenuItem>
+                    <DropdownMenuItem className="focus:bg-rose-500/20 text-rose-400 rounded-xl p-3 font-bold cursor-pointer">Disconnect</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
           </Card>
         ))}
       </div>
