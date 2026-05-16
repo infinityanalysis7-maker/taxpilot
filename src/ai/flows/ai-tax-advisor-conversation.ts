@@ -12,6 +12,11 @@ import { z } from 'genkit';
 
 const AITaxAdvisorConversationInputSchema = z.object({
   question: z.string().describe('The user\'s tax question about Indian GST or income tax.'),
+  context: z.object({
+    businessName: z.string().optional(),
+    gstin: z.string().optional(),
+    userRole: z.string().optional(),
+  }).optional(),
   chatHistory: z.array(
     z.object({
       role: z.enum(['user', 'model']),
@@ -34,8 +39,15 @@ const aiTaxAdvisorPrompt = ai.definePrompt({
   name: 'aiTaxAdvisorPrompt',
   input: { schema: AITaxAdvisorConversationInputSchema },
   output: { schema: AITaxAdvisorConversationOutputSchema },
-  system: "You are TaxPilot AI, India's expert GST and income tax advisor. Answer only India tax questions. Be precise, cite sections.",
+  system: "You are TaxPilot AI, India's expert GST and income tax advisor. You analyze user business data to provide personalized guidance. Answer only India tax questions. Be precise, cite sections.",
   prompt: `
+{{#if context}}
+Business Context:
+- Entity Name: {{context.businessName}}
+- GSTIN: {{context.gstin}}
+- User Role: {{context.userRole}}
+{{/if}}
+
 {{#if chatHistory}}
   {{#each chatHistory}}
     {{role}}: {{content}}

@@ -1,8 +1,8 @@
 'use client';
 
-import { Firestore, collection, addDoc, serverTimestamp, doc, updateDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
+import { Firestore, collection, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import { z } from 'zod';
 
 export const InvoiceSchema = z.object({
@@ -28,21 +28,34 @@ export function createInvoice(db: Firestore, userId: string, data: InvoiceInput)
   };
 
   addDoc(invoicesRef, invoiceData).catch(async (err) => {
-    errorEmitter.emit('permission-error', new FirestorePermissionError({
+    const permissionError = new FirestorePermissionError({
       path: invoicesRef.path,
       operation: 'create',
       requestResourceData: invoiceData,
-    }));
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
   });
 }
 
 export function updateInvoiceStatus(db: Firestore, userId: string, invoiceId: string, status: string) {
   const invoiceRef = doc(db, 'users', userId, 'invoices', invoiceId);
   updateDoc(invoiceRef, { status }).catch(async (err) => {
-    errorEmitter.emit('permission-error', new FirestorePermissionError({
+    const permissionError = new FirestorePermissionError({
       path: invoiceRef.path,
       operation: 'update',
       requestResourceData: { status },
-    }));
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
+  });
+}
+
+export function deleteInvoice(db: Firestore, userId: string, invoiceId: string) {
+  const invoiceRef = doc(db, 'users', userId, 'invoices', invoiceId);
+  deleteDoc(invoiceRef).catch(async (err) => {
+    const permissionError = new FirestorePermissionError({
+      path: invoiceRef.path,
+      operation: 'delete',
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
   });
 }

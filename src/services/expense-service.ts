@@ -2,7 +2,7 @@
 
 import { Firestore, collection, addDoc, serverTimestamp, doc, deleteDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import { z } from 'zod';
 
 export const ExpenseSchema = z.object({
@@ -25,20 +25,22 @@ export function createExpense(db: Firestore, userId: string, data: ExpenseInput)
   };
 
   addDoc(expensesRef, expenseData).catch(async (err) => {
-    errorEmitter.emit('permission-error', new FirestorePermissionError({
+    const permissionError = new FirestorePermissionError({
       path: expensesRef.path,
       operation: 'create',
       requestResourceData: expenseData,
-    }));
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
   });
 }
 
 export function deleteExpense(db: Firestore, userId: string, expenseId: string) {
   const expenseRef = doc(db, 'users', userId, 'expenses', expenseId);
   deleteDoc(expenseRef).catch(async (err) => {
-    errorEmitter.emit('permission-error', new FirestorePermissionError({
+    const permissionError = new FirestorePermissionError({
       path: expenseRef.path,
       operation: 'delete',
-    }));
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
   });
 }

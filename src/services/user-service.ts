@@ -2,7 +2,7 @@
 
 import { Firestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import { z } from 'zod';
 
 export const UserProfileSchema = z.object({
@@ -23,10 +23,11 @@ export function updateUserProfile(db: Firestore, userId: string, data: UserProfi
   };
 
   setDoc(userRef, profileData, { merge: true }).catch(async (err) => {
-    errorEmitter.emit('permission-error', new FirestorePermissionError({
+    const permissionError = new FirestorePermissionError({
       path: userRef.path,
       operation: 'update',
       requestResourceData: profileData,
-    }));
+    } satisfies SecurityRuleContext);
+    errorEmitter.emit('permission-error', permissionError);
   });
 }

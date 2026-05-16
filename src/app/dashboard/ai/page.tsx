@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Loader2, Save, Trash2, Info, Volume2, VolumeX, AlertTriangle } from 'lucide-react';
+import { Send, Bot, User, Loader2, Save, Trash2, Info, Volume2, VolumeX, AlertTriangle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,10 +9,11 @@ import { Badge } from '@/components/ui/badge';
 import { aiTaxAdvisorConversation } from '@/ai/flows/ai-tax-advisor-conversation';
 import { aiTaxAdvisorSpeech } from '@/ai/flows/ai-tax-advisor-speech';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, useUser, useDoc } from '@/firebase';
+import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 
 type Message = {
   role: 'user' | 'model';
@@ -33,6 +34,13 @@ export default function AITaxAdvisor() {
   const { user } = useUser();
   const db = useFirestore();
 
+  const profileRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+
+  const { data: profile } = useDoc(profileRef);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -50,6 +58,10 @@ export default function AITaxAdvisor() {
     try {
       const result = await aiTaxAdvisorConversation({
         question: input,
+        context: {
+          businessName: profile?.businessName,
+          gstin: profile?.gstin,
+        },
         chatHistory: messages.map(m => ({ role: m.role, content: m.content }))
       });
 
@@ -57,22 +69,20 @@ export default function AITaxAdvisor() {
 
       setMessages(prev => [...prev, { role: 'model', content: result.answer }]);
     } catch (error: any) {
-      // Handle Free Tier Quota Errors specifically
       const isQuotaError = error.message?.toLowerCase().includes('quota') || error.message?.toLowerCase().includes('rate limit');
       
       toast({
-        title: isQuotaError ? "AI Pilot on Standby" : "AI Interface Error",
+        title: isQuotaError ? "AI Engine on Standby" : "AI Interface Error",
         description: isQuotaError 
-          ? "The free-tier quota has been reached. Please wait 60 seconds before next mission."
-          : "Could not establish connection to the Advisor node.",
+          ? "The free-tier quota has been reached. Please wait 60 seconds."
+          : "Could not establish connection to the Advisor engine.",
         variant: "destructive"
       });
       
-      // Add a system message about the quota if relevant
       if (isQuotaError) {
         setMessages(prev => [...prev, { 
           role: 'model', 
-          content: "System Warning: Pilot is momentarily offline due to API rate limits. Please re-attempt your query in 60 seconds." 
+          content: "System Warning: Engine is momentarily offline due to API rate limits. Please re-attempt in 60 seconds." 
         }]);
       }
     } finally {
@@ -131,7 +141,7 @@ export default function AITaxAdvisor() {
     setMessages([]);
     toast({
       title: "Chat Cleared",
-      description: "Your conversation history has been reset."
+      description: "Conversation history has been reset."
     });
   };
 
@@ -139,7 +149,7 @@ export default function AITaxAdvisor() {
     if (!user || !db || messages.length < 2) {
       toast({
         title: "Cannot Save",
-        description: "Please have a conversation before saving notes.",
+        description: "Please have a conversation before saving records.",
         variant: "destructive"
       });
       return;
@@ -160,8 +170,8 @@ export default function AITaxAdvisor() {
     addDoc(noteRef, noteData)
       .then(() => {
         toast({
-          title: "Advice Saved",
-          description: "This advice has been added to your tax notes."
+          title: "Guidance Saved",
+          description: "This advice has been added to your business records."
         });
       })
       .catch(async (error) => {
@@ -182,7 +192,7 @@ export default function AITaxAdvisor() {
             <Bot className="w-8 h-8 text-indigo-400" />
             TaxPilot AI Advisor
           </h1>
-          <p className="text-slate-400 mt-1">Instant expert guidance on Indian GST and Income Tax laws.</p>
+          <p className="text-slate-400 mt-1">Personalized expert guidance for {profile?.businessName || 'your business'}.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={clearChat} className="bg-slate-900 border-white/5 hover:bg-white/5 rounded-xl">
@@ -197,7 +207,7 @@ export default function AITaxAdvisor() {
       </div>
 
       <div className="flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-0">
-        <Card className="lg:col-span-3 bg-slate-900 border-white/5 flex flex-col overflow-hidden glass-card neo-3d">
+        <Card className="lg:col-span-3 bg-slate-900 border-white/5 flex flex-col overflow-hidden glass-card">
           <CardContent className="flex-grow overflow-y-auto p-6 space-y-8 scrollbar-thin scrollbar-thumb-slate-800" ref={scrollRef}>
             {messages.length === 0 && (
               <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-4">
@@ -205,8 +215,8 @@ export default function AITaxAdvisor() {
                   <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
                   <Bot className="w-10 h-10 relative z-10" />
                 </div>
-                <h2 className="text-2xl font-black glow-text">Ask me anything about Indian Taxes</h2>
-                <p className="text-slate-400 max-w-sm uppercase text-[10px] font-bold tracking-[0.2em]">High-Fidelity Legal Guidance</p>
+                <h2 className="text-2xl font-black">Ask me about your tax obligations</h2>
+                <p className="text-slate-400 max-w-sm uppercase text-[10px] font-bold tracking-[0.2em]">Personalized Legal Guidance Active</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
                   {[
                     "Composition scheme eligibility",
@@ -262,7 +272,7 @@ export default function AITaxAdvisor() {
                   </div>
                   <div className="bg-slate-800/50 p-6 rounded-3xl border border-white/5 flex items-center gap-4">
                     <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Encrypting response...</span>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Thinking...</span>
                   </div>
                 </div>
               </div>
@@ -284,7 +294,7 @@ export default function AITaxAdvisor() {
                 }}
               />
               <Button 
-                className={`absolute right-3 bottom-3 w-14 h-14 rounded-xl p-0 transition-all ${input.trim() ? 'bg-indigo-500 hover:bg-indigo-600 scale-100 rotate-0' : 'bg-slate-800 scale-90 opacity-50 rotate-12'}`}
+                className={`absolute right-3 bottom-3 w-14 h-14 rounded-xl p-0 transition-all ${input.trim() ? 'bg-indigo-500 hover:bg-indigo-600 scale-100' : 'bg-slate-800 scale-90 opacity-50'}`}
                 onClick={handleSend}
                 disabled={!input.trim() || loading}
               >
@@ -292,8 +302,8 @@ export default function AITaxAdvisor() {
               </Button>
             </div>
             <p className="text-[10px] text-slate-600 mt-4 text-center uppercase tracking-[0.3em] font-black flex items-center justify-center gap-2">
-              <AlertTriangle className="w-3 h-3 text-orange-400" />
-              Free-Tier Key Active. Large queries may hit rate limits.
+              <Sparkles className="w-3 h-3 text-indigo-400" />
+              AI Advisor is trained on the latest Indian Tax updates.
             </p>
           </div>
         </Card>
@@ -303,19 +313,19 @@ export default function AITaxAdvisor() {
             <CardContent className="p-6 space-y-4">
               <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-400 flex items-center gap-2">
                 <Info className="w-3 h-3" />
-                Pilot Briefing
+                Advisor Context
               </h3>
               <div className="text-[10px] space-y-4 text-slate-500 font-bold uppercase tracking-widest leading-relaxed">
-                <p>• Identify as Proprietorship or PVT LTD for specific norms.</p>
-                <p>• Mention FY 24-25 for current tax slab correlation.</p>
-                <p>• Request section citations for legal verification.</p>
+                <p>• Knowledge: Income Tax (FY 24-25)</p>
+                <p>• Knowledge: GST Rules (2024)</p>
+                <p>• Learning: Your business activity</p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-slate-900 border-white/5 glass-card">
             <CardContent className="p-6 space-y-3">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Tactical Topics</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Quick Topics</h3>
               {[
                 "Input Tax Credit Rules",
                 "Reverse Charge Mechanism",
