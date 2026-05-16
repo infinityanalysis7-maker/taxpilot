@@ -1,31 +1,45 @@
 
 # TaxPilot Protocol - Architecture Overview
 
-TaxPilot is a high-fidelity SaaS architecture for Indian tax compliance. It uses a "Mission Control" philosophy with absolute data isolation and AI-resilient workflows.
+TaxPilot is a high-fidelity SaaS architecture for Indian tax compliance. It uses a "Mission Control" philosophy with absolute data isolation, statutory accuracy, and AI-resilient workflows.
 
-## 🛠 Backend Architecture (Firebase Ecosystem)
+## 🚀 Vision
+To eliminate statutory risks for Indian businesses and CA firms by providing an AI-powered autopilot for GST, Income Tax, and Payroll.
 
-We use Firebase because it is the industry standard for secure, real-time applications and integrates natively with Google's Gemini AI.
+## 🛠 Tech Stack
+- **Framework**: Next.js 15.5.9 (App Router)
+- **Database**: Firestore (Multi-tenant scoped)
+- **Auth**: Firebase Authentication (Google & Email)
+- **AI**: Genkit + Gemini (OCR, TTS, NLP)
+- **Styling**: Tailwind CSS + Shadcn UI (Professional Dark Theme)
 
-### 1. Authentication (The Bouncer)
-- **Provider**: Firebase Authentication.
-- **Methods**: Google OAuth & Email/Password.
-- **Environment Setup**: Ensure `NEXT_PUBLIC_FIREBASE_API_KEY` and other variables are set in your deployment environment.
-- **Authorized Domains**: You must add your preview/production URL to the "Authorized Domains" list in the Firebase Console.
+## 🏢 Architecture & Security
 
-### 2. Database Structure (The Filing Cabinet)
-We use a **Multi-Tenant Firestore** hierarchy. Every user has an isolated "Orbit" (Root Document):
-- `/users/{userId}`: Business Profile.
-- `/users/{userId}/invoices`: Sales Ledger.
-- `/users/{userId}/expenses`: ITC/Purchase Nodes.
-- `/users/{userId}/clients`: Managed Entity Portfolio.
-- `/users/{userId}/activityLog`: Immutable Audit Trail.
+### 1. Multi-Tenant Data Isolation
+Every user operates in a private "Orbit" (Root Document):
+- `/users/{userId}`: Business Identity Node.
+- `/users/{userId}/invoices`: Sales Ledger (Rule 46 compliant).
+- `/users/{userId}/expenses`: ITC Purchase Ledger (OCR Integrated).
+- `/users/{userId}/payroll`: Statutory EPF/ESI records.
+- `/users/{userId}/activityLog`: Immutable system-wide audit trail.
 
-### 3. Service Layer (The Workers)
+### 2. Statutory Logic (FY 2025-26)
+- **Dynamic Fiscal Years**: Automated FY/AY calculation based on current date.
+- **Accuracy Engine**: Strict GSTIN regex validation and AI-driven HSN/SAC code classification.
+- **Audit Trails**: Every data mutation emits a record to the activity log, ensuring "Million-Dollar" trust levels.
+
+### 3. Service Layer
 Business logic is extracted into modular services (`src/services/`) to prevent UI debt:
-- `invoice-service.ts`: Handles GST math and ledger writes.
-- `user-service.ts`: Syncs business identity.
-- `activity-service.ts`: Records every critical system interaction.
+- `invoice-service.ts`: Handles GST math and Rule 46 formatting.
+- `user-service.ts`: Syncs enterprise identity.
+- `activity-service.ts`: Records critical system interactions.
+- `expense-service.ts`: Manages ITC claims and OCR metadata.
+
+## 📋 Compliance Checklist
+- [x] Absolute Data Isolation (Firestore Security Rules)
+- [x] Statutory Accuracy (FY 25-26 Slabs)
+- [x] Audit Readiness (Immutable Activity Logs)
+- [x] AI-Powered Guidance (Tax Advisor)
 
 ---
-© 2024 TAXPILOT PROTOCOL • SECURE MISSION TERMINAL
+© 2024 TAXPILOT PROTOCOL • ENTERPRISE COMPLIANCE TERMINAL
