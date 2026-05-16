@@ -29,31 +29,27 @@ export default function SignupPage() {
     setLoading(true);
 
     try {
-      // 1. Create Authentication Account
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // 2. Update Firebase Auth Profile (Metadata)
       await updateProfile(user, { displayName: businessName });
 
-      // 3. Initialize User Profile in Firestore
       await updateUserProfile(db, user.uid, {
         businessName,
         email,
-        gstin: '', // Initialized as empty for completion later
+        gstin: '',
       });
 
       toast({
-        title: "Node Activated",
-        description: "Your professional tax orbit has been initialized.",
+        title: "Account Created",
+        description: "Welcome to TaxPilot.",
       });
       
-      // 4. Redirect to Dashboard (Session is securely persisted by Firebase)
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: "Signup Failed",
-        description: error.message || "Could not initialize account.",
+        description: error.message || "Could not create account.",
         variant: "destructive"
       });
     } finally {
@@ -68,7 +64,6 @@ export default function SignupPage() {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       
-      // Initialize Profile if it's a new user
       await updateUserProfile(db, result.user.uid, {
         businessName: result.user.displayName || 'New Business',
         email: result.user.email || '',
@@ -76,14 +71,14 @@ export default function SignupPage() {
       });
 
       toast({
-        title: "Identity Synced",
-        description: "Google identity successfully linked to TaxPilot.",
+        title: "Success",
+        description: "Google account connected.",
       });
 
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Google Sync Failed",
+        title: "Google Sign-in Failed",
         description: error.message,
         variant: "destructive"
       });
@@ -107,8 +102,8 @@ export default function SignupPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase tracking-widest">Initialize Orbit</CardTitle>
-            <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">TaxPilot Mission Onboarding</CardDescription>
+            <CardTitle className="text-3xl font-black tracking-tighter text-white">Create Account</CardTitle>
+            <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Start your tax compliance journey</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-6 px-10 pb-10">
@@ -117,7 +112,7 @@ export default function SignupPage() {
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
-                  placeholder="Business/Full Name" 
+                  placeholder="Business or Full Name" 
                   className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
@@ -130,7 +125,7 @@ export default function SignupPage() {
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="email" 
-                  placeholder="Auth Email" 
+                  placeholder="Email Address" 
                   className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -143,7 +138,7 @@ export default function SignupPage() {
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="password" 
-                  placeholder="Security Key" 
+                  placeholder="Password" 
                   className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -158,7 +153,7 @@ export default function SignupPage() {
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : (
                 <>
-                  Deploy Node
+                  Sign Up
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </>
               )}
@@ -170,7 +165,7 @@ export default function SignupPage() {
               <span className="w-full border-t border-white/5" />
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-black">
-              <span className="bg-[#0F172A] px-4 text-slate-600 tracking-[0.3em]">Protocol Sync</span>
+              <span className="bg-[#0F172A] px-4 text-slate-600 tracking-[0.3em]">Or join with</span>
             </div>
           </div>
 
@@ -181,12 +176,12 @@ export default function SignupPage() {
             disabled={loading}
           >
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5 mr-3" alt="Google" />
-            Sync via Google Cloud
+            Sign up with Google
           </Button>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 text-center border-t border-white/5 p-8">
           <p className="text-sm text-slate-400 font-medium">
-            Already in orbit? <Link href="/login" className="text-indigo-400 font-black hover:text-indigo-300 transition-colors uppercase text-xs tracking-widest ml-1">Sign In</Link>
+            Already have an account? <Link href="/login" className="text-indigo-400 font-black hover:text-indigo-300 transition-colors uppercase text-xs tracking-widest ml-1">Sign In</Link>
           </p>
         </CardFooter>
       </Card>

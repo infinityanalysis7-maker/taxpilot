@@ -27,12 +27,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      toast({ title: "Authorized", description: "Welcome back to the Command Hub." });
+      toast({ title: "Welcome Back", description: "Login successful." });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Access Denied",
-        description: error.message || "Unauthorized credentials detected.",
+        title: "Login Failed",
+        description: "Invalid email or password.",
         variant: "destructive"
       });
     } finally {
@@ -46,12 +46,12 @@ export default function LoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      toast({ title: "Identity Synced", description: "Google Authorization Successful." });
+      toast({ title: "Success", description: "Signed in with Google." });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Sync Failed",
-        description: error.message,
+        title: "Sign in Failed",
+        description: "Please check your Google account settings.",
         variant: "destructive"
       });
     } finally {
@@ -62,8 +62,8 @@ export default function LoginPage() {
   const handleForgotPassword = async () => {
     if (!email) {
       toast({
-        title: "Input Required",
-        description: "Please enter your email to receive a reset link.",
+        title: "Email Required",
+        description: "Please enter your email to reset your password.",
         variant: "destructive"
       });
       return;
@@ -73,12 +73,12 @@ export default function LoginPage() {
     try {
       await sendPasswordResetEmail(auth, email);
       toast({
-        title: "Transmission Sent",
-        description: "Password recovery protocol sent to your inbox."
+        title: "Email Sent",
+        description: "Password reset link sent to your inbox."
       });
     } catch (error: any) {
       toast({
-        title: "Transmission Failed",
+        title: "Request Failed",
         description: error.message,
         variant: "destructive"
       });
@@ -102,8 +102,8 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-black tracking-tighter text-white uppercase tracking-widest">Access Terminal</CardTitle>
-            <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Secure Mission Authorization</CardDescription>
+            <CardTitle className="text-3xl font-black tracking-tighter text-white">Welcome Back</CardTitle>
+            <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Secure Business Login</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-6 px-10 pb-10">
@@ -113,7 +113,7 @@ export default function LoginPage() {
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="email" 
-                  placeholder="Auth Email" 
+                  placeholder="Email Address" 
                   className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -126,7 +126,7 @@ export default function LoginPage() {
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input 
                   type="password" 
-                  placeholder="Security Key" 
+                  placeholder="Password" 
                   className="pl-12 bg-slate-950 border-white/10 rounded-2xl h-14 text-white"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -142,7 +142,7 @@ export default function LoginPage() {
                 disabled={resetting}
                 className="text-[10px] font-black text-slate-500 uppercase tracking-widest hover:text-indigo-400 transition-colors"
               >
-                {resetting ? 'Sending Reset...' : 'Forgot Key?'}
+                {resetting ? 'Sending Link...' : 'Forgot Password?'}
               </button>
             </div>
 
@@ -153,7 +153,7 @@ export default function LoginPage() {
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : (
                 <>
-                  Connect Node
+                  Sign In
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </>
               )}
@@ -165,7 +165,7 @@ export default function LoginPage() {
               <span className="w-full border-t border-white/5" />
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-black">
-              <span className="bg-[#0F172A] px-4 text-slate-600 tracking-[0.3em]">Identity Protocol</span>
+              <span className="bg-[#0F172A] px-4 text-slate-600 tracking-[0.3em]">Or continue with</span>
             </div>
           </div>
 
@@ -176,12 +176,12 @@ export default function LoginPage() {
             disabled={loading}
           >
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5 mr-3" alt="Google" />
-            Sync Identity
+            Sign in with Google
           </Button>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 text-center border-t border-white/5 p-8">
           <p className="text-sm text-slate-400 font-medium">
-            New to the network? <Link href="/signup" className="text-indigo-400 font-black hover:text-indigo-300 transition-colors uppercase text-xs tracking-widest ml-1">Initialize Orbit</Link>
+            Don't have an account? <Link href="/signup" className="text-indigo-400 font-black hover:text-indigo-300 transition-colors uppercase text-xs tracking-widest ml-1">Create One</Link>
           </p>
         </CardFooter>
       </Card>

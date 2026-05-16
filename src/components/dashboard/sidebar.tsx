@@ -28,17 +28,17 @@ import { signOut } from 'firebase/auth';
 import { Logo } from '@/components/brand/logo';
 
 const menuItems = [
-  { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
-  { icon: FileText, label: 'Invoicing', href: '/dashboard/invoices' },
+  { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
+  { icon: FileText, label: 'Sales Invoices', href: '/dashboard/invoices' },
   { icon: Truck, label: 'E-Way Bills', href: '/dashboard/eway-bills' },
-  { icon: Receipt, label: 'Expenses (ITC)', href: '/dashboard/expenses' },
-  { icon: Send, label: 'GST Filing', href: '/dashboard/filing' },
-  { icon: Calculator, label: 'ITR Assistant', href: '/dashboard/itr' },
+  { icon: Receipt, label: 'Expense Tracking', href: '/dashboard/expenses' },
+  { icon: Send, label: 'GST Returns', href: '/dashboard/filing' },
+  { icon: Calculator, label: 'Tax Calculator', href: '/dashboard/itr' },
   { icon: Users, label: 'Payroll', href: '/dashboard/payroll' },
-  { icon: UserPlus, label: 'Clients', href: '/dashboard/clients' },
-  { icon: PieChart, label: 'Analytics', href: '/dashboard/reports' },
-  { icon: Bot, label: 'AI Advisor', href: '/dashboard/ai' },
-  { icon: CalendarIcon, label: 'Calendar', href: '/dashboard/calendar' },
+  { icon: UserPlus, label: 'Clients & Customers', href: '/dashboard/clients' },
+  { icon: PieChart, label: 'Reports', href: '/dashboard/reports' },
+  { icon: Bot, label: 'AI Assistant', href: '/dashboard/ai' },
+  { icon: CalendarIcon, label: 'Tax Calendar', href: '/dashboard/calendar' },
   { icon: Settings, label: 'Settings', href: '/dashboard/settings' },
 ];
 
